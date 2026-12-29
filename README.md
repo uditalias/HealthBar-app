@@ -2,9 +2,7 @@
 
 # HealthBar
 
-Your Mac's vital signs, like a health bar in a game.
-
-Hold a key and a HUD appears over whatever you are doing. Let go and it is gone. Free disk space stays in the menu bar, and changes colour as it runs low.
+A HUD for your Mac: CPU, memory, GPU, chip temperature, network, battery and disk. It shows over any app while you hold a shortcut, and the readings you pick stay in the menu bar.
 
 **[Download HealthBar](https://github.com/uditalias/HealthBar-app/releases/latest)**
 
@@ -14,12 +12,12 @@ Needs a Mac with Apple silicon and macOS 15 or later. The app is signed and nota
 
 ## What it does
 
-- **Free disk space first.** The same number Finder shows, always in the menu bar.
-- **A HUD that stays out of the way.** It shows above full-screen apps and never catches a click.
-- **You choose what appears.** Disk, CPU, memory, GPU, chip temperature, network and battery, in the HUD, in the menu bar or in both.
-- **A warning in time.** HealthBar tells you when the disk is filling fast, before it is full.
+- A HUD while you hold a shortcut. It appears over full-screen apps, and clicks go through it.
+- The readings you pick in the menu bar. Memory turns orange when macOS runs short, and free disk space when it is below 50 GB.
+- A notification when the disk is low or filling fast.
+- You choose the shortcut and the readings in Settings.
 
-## Where did my disk space go?
+## What took disk space
 
 When free space drops, HealthBar works out what took it. It also lists folders that developer tools can rebuild, such as Xcode DerivedData, Unity Library folders and the uv cache. You choose which to clear, and nothing is deleted without your confirmation. Clearing is permanent: the files do not go to the Trash.
 
@@ -29,9 +27,9 @@ When free space drops, HealthBar works out what took it. It also lists folders t
 
 1. Open the `.dmg` file and drag HealthBar to Applications.
 2. Open HealthBar. macOS may ask once whether to open an app from the internet.
-3. Hold **Option** and the key above **Tab** to see the HUD.
+3. Hold the shortcut to see the HUD. The HealthBar menu in the menu bar shows which one it is.
 
-HealthBar opens at login by default. You can turn that off, and change the shortcut, in its Settings, which you reach from the menu bar.
+HealthBar opens at login by default. You can turn that off in Settings.
 
 ## Privacy
 
