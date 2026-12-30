@@ -43,7 +43,7 @@ section{scroll-margin-top:0}
 .on .cap{transform:translateY(2px) scale(.97);background:#5f4c8c;box-shadow:none}
 .hold{--u:44px;display:flex;align-items:center;gap:13px;width:max-content;max-width:100%;margin:34px 0 0;font-size:15px;color:var(--soft)}.hold .cap{width:44px;height:44px;flex:none}
 .go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:9px;background:var(--ink);color:var(--field);font-family:inherit;font-size:16px;font-weight:600;line-height:1;text-decoration:none;margin-top:26px}
-.go:hover{opacity:.86}.need{font-size:14px;color:var(--soft);margin-top:12px}
+.go:hover{opacity:.86}.get2{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px}.get2 .go{margin:0}.go.two{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.get2 .store{margin:0}#try{max-width:none;text-align:center;font-size:15px;color:var(--soft);margin-bottom:12px}#phone ol{margin:26px 0 0;padding-left:1.3em}#phone li+li{margin-top:6px}.need{font-size:14px;color:var(--soft);margin-top:12px}
 #phone .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(36px,7vw,110px);align-items:center}#phone dl{margin-top:30px}#phone dl div{padding-block:13px;border-top:1px solid var(--line)}#phone .need{max-width:34em}.need a{color:inherit}.soon{font-weight:600;margin-top:18px}.store{display:inline-block;margin-top:20px}.store img{display:block}
 .phone{padding:9px;border-radius:50px;background:#0b0b0c;box-shadow:0 0 0 1.5px #6d6d72}.phone img{display:block;width:100%;height:auto;border-radius:41px}.phone .dk{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .phone .dk{display:block}:root:not([data-theme=light]) .phone .lt{display:none}}:root[data-theme=dark] .phone .dk{display:block}:root[data-theme=dark] .phone .lt{display:none}
 #brew{grid-column:1/-1;max-width:35rem}#brew h3{margin:0}.cmd{display:flex;align-items:stretch;margin-top:10px;border:1px solid var(--line);border-radius:9px;overflow:hidden}.cmd code{flex:1;min-width:0;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}.cmd button{flex:none;min-width:72px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.cmd button:hover{background:var(--line)}code{font-family:ui-monospace,Menlo,monospace}.need code{font-size:13px}
@@ -104,12 +104,25 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 <section id="top" class="wrap">
 <div><h1>A HUD for your Mac.</h1>
 <p class="lead">CPU, memory, GPU, temperature, network, battery and disk. They show over any app while you hold a shortcut, and the ones you pick stay in the menu bar.</p>
-<a class="go" href="https://github.com/uditalias/HealthBar-app/releases/latest">Download for Mac</a>
-<p class="need">Apple silicon, macOS 15 or later.</p>
+<p class="lead">The iPhone app shows the same readings, also when you are away from the Mac. <a href="#phone">How it works</a></p>
+<div class="get2"><a class="go" href="https://github.com/uditalias/HealthBar-app/releases/latest">Download for Mac</a><!-- badge --><a class="go two" href="#phone">iPhone app, coming soon</a><!-- /badge --></div>
+<p class="need">For Macs with Apple silicon and macOS 15 or later. The iPhone app needs iOS 18, and HealthBar on your Mac.</p>
 <button class="key hold"><span class="cap"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#heart"/></svg></span><span id="hint"></span></button></div>
-<div><div id="mac" role="img" aria-label="A Mac with health bars for CPU, memory and chip temperature floating over it"><canvas></canvas></div>
+<div><div id="mac" role="img" aria-label="A Mac with health bars for CPU, memory and chip temperature floating over it, and an iPhone beside it that shows the same readings"><canvas></canvas></div>
+<p id="try">Give the Mac some work, and watch it and the iPhone.</p>
 <div id="loads" role="group" aria-label="Give the Mac something to do"><button aria-pressed="false" data-l="tabs">Open 60 tabs</button><button aria-pressed="false" data-l="video">Export a video</button><button aria-pressed="false" data-l="game">Play a game</button></div></div>
 </section>
+
+<section id="phone"><div class="wrap"><div><h2>On your iPhone</h2><p class="lead">HealthBar for iPhone shows your Mac’s readings when you are not sitting at it. If you have more than one Mac, they are all there.</p>
+<dl><div><dt>Live</dt><dd>On the same network, the readings move every second. Away from home, the latest ones come through your own iCloud.</dd></div>
+<div><dt>Widgets</dt><dd>Free disk space and other readings on the Home Screen and the Lock Screen.</dd></div>
+<div><dt>Disk alerts</dt><dd>A notification when a Mac is low on space or filling fast.</dd></div></dl>
+<ol><li><a href="#get">Install HealthBar on your Mac.</a></li><li>In its Settings, turn on “Show on my iPhone”.</li><li>Open HealthBar on your iPhone. Your Mac appears by itself.</li></ol>
+<p class="need">Use the same Apple Account on both, with iCloud Keychain on.</p>
+<!-- When the app is in the App Store, replace this line with the badge:
+<a class="store" href="https://apps.apple.com/app/id6854005758"><img src="img/app-store.svg" width="150" height="50" alt="Download on the App Store"></a> -->
+<p class="soon">Coming soon to the App Store.</p></div>
+<div class="phone"><img class="lt" src="img/iphone-light.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"><img class="dk" src="img/iphone-dark.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"></div></div></section>
 
 <section id="drain" aria-label="The readings change as you scroll"><div id="stage">
 <div class="wrap"><div id="say"><p>Nothing much is running. Scroll to start a build.</p><p>CPU and GPU go up, and the chip gets warmer.</p><p>Memory fills up. In the menu bar it turns orange when macOS runs short.</p><p>The build is done and the Mac calms down. The disk has 34 GB less.</p></div></div>
@@ -122,16 +135,6 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 </div></section>
 
 <section id="pick"><div class="wrap"><div><h2>Settings</h2><p class="lead">Choose what the HUD shows and what stays in the menu bar. This list works: the HUD beside it and the bar at the top of this page follow it.</p><div id="mods"></div></div><div id="mini"></div></div></section>
-
-<section id="phone"><div class="wrap"><div><h2>On your iPhone</h2><p class="lead">HealthBar for iPhone shows your Mac’s readings when you are not sitting at it. If you have more than one Mac, they are all there.</p>
-<dl><div><dt>Live</dt><dd>On the same network, the readings move every second. Away from home, the latest ones come through your own iCloud.</dd></div>
-<div><dt>Widgets</dt><dd>Free disk space and other readings on the Home Screen and the Lock Screen.</dd></div>
-<div><dt>Disk alerts</dt><dd>A notification when a Mac is low on space or filling fast.</dd></div></dl>
-<!-- When the app is in the App Store, replace this line with the badge:
-<a class="store" href="https://apps.apple.com/app/id6854005758"><img src="img/app-store.svg" width="150" height="50" alt="Download on the App Store"></a> -->
-<p class="soon">Coming soon to the App Store.</p>
-<p class="need">It needs <a href="#get">HealthBar on your Mac</a> too. Install that first and turn on “Show on my iPhone” in its Settings. Use the same Apple Account on both, with iCloud Keychain on.</p></div>
-<div class="phone"><img class="lt" src="img/iphone-light.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"><img class="dk" src="img/iphone-dark.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"></div></div></section>
 
 <section id="facts"><div class="wrap"><h2>Details</h2><dl>
 <div><dt>Mouse</dt><dd>Clicks go through the HUD. It also shows over full-screen apps.</dd></div>
@@ -262,7 +265,7 @@ tick();mini();rows();list();paint();scroll();
 const getMac=(n=0)=>import('./mac.js'+(n?'?try='+n:'')).catch(e=>{if(n===3)throw e;return new Promise(r=>setTimeout(r,700*(n+1))).then(()=>getMac(n+1))});
 getMac().then(({makeMac})=>{
  const box=$('mac'),cv=box.firstElementChild,still=matchMedia('(prefers-reduced-motion:reduce)'),part=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
- const m=makeMac(cv,[{name:'CPU',color:0x2f9e5b,light:'#8dffb0',get:()=>[Math.round(live.load*100)+'%',live.load]},{name:'Memory',color:0x8a63d8,light:'#d9c8fd',get:()=>[Math.round(live.mem)+' GB',live.mem/64]},{name:'Chip',color:0xdc6a3c,light:'#ffb08e',get:()=>[Math.round(live.temp)+'°',(live.temp-30)/75]}]);
+ const m=makeMac(cv,[{name:'CPU',color:0x2f9e5b,light:'#8dffb0',get:()=>[Math.round(live.load*100)+'%',live.load]},{name:'Memory',color:0x8a63d8,light:'#d9c8fd',get:()=>[Math.round(live.mem)+' GB',live.mem/64]},{name:'Chip',color:0xdc6a3c,light:'#ffb08e',get:()=>[Math.round(live.temp)+'°',(live.temp-30)/75]}],()=>({free:free(),total:TOTAL,cores,load:live.load,mem:live.mem,temp:live.temp,gpu:live.gpu,bat:live.bat,down:speed(live.down),pull:live.down/2400}));
  let seen=false,raf;const draw=ms=>{m.draw(still.matches?.5:ms/1000,{stress:still.matches?0:part(live.load,.3,.9),heat:part(live.temp,56,92),still:still.matches,doing:{tabs:doing.has('tabs'),video:doing.has('video'),game:doing.has('game')}})};
  const loop=ms=>{draw(ms);raf=seen&&!still.matches?requestAnimationFrame(loop):0};
  const light=()=>{m.theme(getComputedStyle(root).colorScheme==='dark'||(root.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches));draw(performance.now())};

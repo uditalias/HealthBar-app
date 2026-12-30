@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js';
 import {RoundedBoxGeometry as Box} from './lib/RoundedBoxGeometry.js';
 import {toCreasedNormals} from './lib/BufferGeometryUtils.js';
 
-/* A Mac as a game character: a heart on its screen and health bars over its head.
+/* A Mac as a game character: a heart on its screen, health bars over its head, and an iPhone beside it with the same readings.
    Sizes are a 14-inch laptop's, scaled so that it is 7 units wide. */
 const W = 7, D = 4.95, BASE = .27, LID = .1, R = .36;
 const rounded = (w, h, r) => { const s = new T.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); return s; };
@@ -20,7 +20,7 @@ const ROWS = [
   [['shift', 2.25], ...'ZXCVBNM'.split('').map(k => [k, 1]), ['<\n,', 1], ['>\n.', 1], ['?\n/', 1], ['shift ', 2.25]],
   [['fn', 1], ['control', 1], ['option', 1], ['command', 1.25], ['', 5], ['command ', 1.25], ['option ', 1], ['◀', 1], ['▲▼', 1], ['▶', 1]]];
 
-export function makeMac(canvas, bars) {
+export function makeMac(canvas, bars, app) {
   const gl = new T.WebGLRenderer({canvas, antialias: true, alpha: true});
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.VSMShadowMap; gl.toneMapping = T.ACESFilmicToneMapping;
   const aniso = gl.capabilities.getMaxAnisotropy();
@@ -127,6 +127,40 @@ export function makeMac(canvas, bars) {
     f.restore(); ftex.needsUpdate = true;
   };
 
+  /* The iPhone: larger than life, so that its numbers can be read */
+  const PW = 2.02, PH = 4.2, phone = new T.Group(); scene.add(phone);
+  const up = (geo, z) => geo.rotateX(Math.PI / 2).translate(0, PH / 2, z);
+  add(phone, up(slab(PW, PH, .22, .33, .05, 6), -.22), std(0x8f9096, .34, .9), 0, 0, 0, true);
+  add(phone, up(slab(PW - .05, PH - .05, .02, .305, .006, 3), -.012), black);
+  for (const [x, y, h] of [[1, 2.75, .52], [-1, 3.0, .3], [-1, 2.6, .3]]) add(phone, new Box(.03, h, .09, 3, .014), alu, x * (PW / 2 + .004), y, -.11);
+  const PSW = PW - .13, PSH = PH - .13, [pc, g] = canvas2d(720, Math.round(720 * PSH / PSW)), ptex = texture(pc), PT = pc.height;
+  const pscreen = new T.Mesh(new T.PlaneGeometry(PSW, PSH), flat(ptex)); pscreen.position.set(0, PH / 2, .0095); phone.add(pscreen);
+  const [sc, sg] = canvas2d(256, 256), pool = sg.createRadialGradient(128, 128, 8, 128, 128, 126); pool.addColorStop(0, '#000c'); pool.addColorStop(.45, '#0005'); pool.addColorStop(1, '#0000'); sg.fillStyle = pool; sg.fillRect(0, 0, 256, 256);
+  const under = new T.Mesh(new T.PlaneGeometry(3.1, 1.5).rotateX(-Math.PI / 2), flat(texture(sc), {toneMapped: true, opacity: .6})); under.position.y = .006; scene.add(under);
+  const COND = '"Sofia Sans Condensed",-apple-system,sans-serif';
+  const say = (txt, x, y, size, color, align = 'left', weight = 500) => { g.fillStyle = color; g.font = `${weight} ${size}px ${COND}`; g.textAlign = align; g.fillText(txt, x, y); return g.measureText(txt).width; };
+  const app2d = () => {
+    const a = app(), M = 50, E = 720 - M, GB = a.free < 50 ? '#ffb84d' : '#7be7ff', dim = '#d5dfe6';
+    g.save(); g.clearRect(0, 0, 720, PT); g.beginPath(); g.roundRect(0, 0, 720, PT, 96); g.clip(); g.textBaseline = 'alphabetic';
+    const bg = g.createLinearGradient(0, 0, 0, PT); bg.addColorStop(0, '#052430'); bg.addColorStop(.4, '#03121b'); bg.addColorStop(1, '#0c1128'); g.fillStyle = bg; g.fillRect(0, 0, 720, PT);
+    g.fillStyle = '#000'; g.beginPath(); g.roundRect(262, 28, 196, 56, 28); g.fill();
+    say(new Date().toTimeString().slice(0, 5), 150, 70, 34, '#fff', 'center', 600); g.strokeStyle = '#fff9'; g.lineWidth = 3; g.beginPath(); g.roundRect(552, 46, 48, 24, 7); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(557, 51, 32, 14, 3); g.fill();
+    say('MacBook Pro', M, 172, 52, '#fff', 'left', 600); say('Live', E, 170, 36, '#8dffb0', 'right');
+    // free disk space
+    const cx = 360, cy = 500, turn = Math.PI * 1.5, from = Math.PI * .75, cells = 60, lit = Math.max(1, Math.round(cells * a.free / a.total));
+    for (let i = 0; i < cells; i++) { const on = i >= cells - lit, th = from + (i + .14) / cells * turn; g.strokeStyle = on ? GB : GB + '47'; g.lineWidth = on ? 46 : 30; g.beginPath(); g.arc(cx, cy, 236, th, th + turn / cells * (on ? 1.02 : .68)); g.stroke(); }
+    g.strokeStyle = GB + '99'; g.lineWidth = 3; for (const [b, e] of [[2.3, 4.0], [4.85, 6.35]]) { g.beginPath(); g.arc(cx, cy, 190, b, e); g.stroke(); }
+    say('Macintosh HD', cx, 420, 34, dim, 'center'); g.shadowColor = GB; g.shadowBlur = 26; say(a.free.toFixed(1), cx, 540, 128, '#fff', 'center', 600); g.shadowBlur = 0; say('GB free', cx, 594, 40, '#fff', 'center');
+    // CPU, one bar for each core
+    let y = 850; const w = say('CPU', M, y, 42, dim), w2 = say('12 performance', M + w + 14, y, 29, '#8dffb0'); say('4 efficiency', M + w + w2 + 32, y, 29, '#5cd6c8'); say(Math.round(a.load * 100) + '%', E, y, 78, '#8dffb0', 'right');
+    a.cores.forEach((v, i) => { const x = M + i * 38 + (i > 11 ? 16 : 0), c = i > 11 ? '#5cd6c8' : '#8dffb0', h = Math.max(4, 104 * v); g.fillStyle = c + '2b'; g.fillRect(x, y + 24, 30, 104); g.fillStyle = c; g.fillRect(x, y + 128 - h, 30, h); });
+    y = 1090; say('Memory', M, y, 42, dim); const of = say(' of 64 GB', E, y, 40, '#c9a6ff', 'right'); say(Math.round(a.mem), E - of - 4, y, 78, '#c9a6ff', 'right');
+    for (let i = 0; i < 26; i++) { g.fillStyle = i < Math.round(26 * a.mem / 64) ? '#c9a6ff' : '#c9a6ff2e'; g.fillRect(M + i * 23.9, y + 26, 17, 40); }
+    const small = (x, yy, name, val, k, c) => { say(name, x, yy, 40, dim); say(val, x + 288, yy, 64, c, 'right'); g.fillStyle = c + '38'; g.fillRect(x, yy + 22, 288, 15); g.fillStyle = c; g.fillRect(x, yy + 22, 288 * Math.min(1, k), 15); };
+    small(M, 1290, 'Chip', Math.round(a.temp) + '°', (a.temp - 30) / 75, '#ff9d76'); small(E - 288, 1290, 'GPU', Math.round(a.gpu) + '%', a.gpu / 100, '#7fa8ff');
+    if (PT > 1440) { small(M, 1420, 'Down', a.down, a.pull, '#5fe3c0'); small(E - 288, 1420, 'Battery', Math.round(a.bat) + '%', a.bat / 100, '#d4f06a'); }
+    g.restore(); ptex.needsUpdate = true; };
+
   /* Health bars */
   const plate = new T.Group(); scene.add(plate);
   const N = 16, SGW = .27, SGH = .38, SG = .045, L = N * SGW + (N - 1) * SG;
@@ -141,7 +175,7 @@ export function makeMac(canvas, bars) {
   let ink = '#1d1d1f', mx = 0, my = 0, px = 0, py = 0, phase = 0, last = 0, n = 0;
   const job = {tabs: 0, video: 0, game: 0}, warm = new T.Color(0xf07a62), calm = new T.Color(0x9a7ff0);
   return {
-    size(w, h) { gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = w / h; const fit = Math.max(1, 1.06 / cam.aspect); cam.position.set(0, 7.2 * fit, 23.4 * fit); cam.lookAt(.1, 3.3, 0); cam.updateProjectionMatrix(); },
+    size(w, h) { gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = w / h; const fit = Math.max(1, 1.06 / cam.aspect); cam.position.set(0, 7.7 * fit, 25.2 * fit); cam.lookAt(.1, 3.2, 0); cam.updateProjectionMatrix(); },
     theme(night) { ink = night ? '#f5f5f7' : '#1d1d1f'; floor.material.opacity = night ? .2 : .06; touch.material.opacity = night ? .95 : .62; gl.toneMappingExposure = night ? .74 : .98; glow.intensity = night ? 1.7 : .6; },
     look(x, y) { mx = x; my = y; },
     draw(t, {stress = 0, heat = 0, doing = {}, still = false} = {}) {
@@ -150,11 +184,14 @@ export function makeMac(canvas, bars) {
       for (const k in job) job[k] = still ? +!!doing[k] : job[k] + (+!!doing[k] - job[k]) * (1 - Math.exp(-dt * 9));
       phase = (phase + dt * (1 + stress * 1.4)) % 1;
       const beat = Math.exp(-((phase - .12) ** 2) / .004) + .6 * Math.exp(-((phase - .34) ** 2) / .005);
-      if (still || n++ % 2 === 0) face(t, beat, heat, job);
+      if (still || n % 2 === 0) face(t, beat, heat, job);
+      if (still || n % 12 === 1) app2d();
+      n++;
       glow.color.lerpColors(calm, warm, heat);
       const shake = !still && stress > .5 ? (stress - .5) * .03 : 0;
-      mac.rotation.y = -.46 + px * .16; mac.position.x = Math.sin(t * 61) * shake; lid.rotation.x = -.34 + py * .03;
-      plate.rotation.y = -.26 + px * .2; plate.position.set(.3, 6.25 + (still ? 0 : Math.sin(t * 1.3) * .05), -.6);
+      mac.rotation.y = -.46 + px * .16; mac.position.x = .72 + Math.sin(t * 61) * shake; lid.rotation.x = -.34 + py * .03;
+      plate.rotation.y = -.26 + px * .2; plate.position.set(.75, 6.25 + (still ? 0 : Math.sin(t * 1.3) * .05), -.6);
+      const lift = .2 + (still ? 0 : Math.sin(t * 1.3 + 1) * .05); phone.position.set(-3.15, lift, 3.3); phone.rotation.set(-.07, .24 + px * .2, 0); under.position.set(-3.15, .006, 3.2); under.scale.setScalar(1 - (lift - .2));
       lanes.forEach(l => { const [txt, v] = l.b.get(), k = Math.round(v * N); l.seg.forEach((s, j) => { s.material = j < k ? l.on : off; }); l.name.set(l.b.name, ink, 'right', 500); l.val.set(txt, ink, 'left', 600); });
       gl.render(scene, cam);
     }};
