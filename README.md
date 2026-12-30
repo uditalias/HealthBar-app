@@ -39,6 +39,10 @@ HealthBar keeps itself up to date. You can turn that off in Settings, or run `br
 
 HealthBar opens at login by default. You can turn that off in Settings.
 
+## On your iPhone
+
+HealthBar for iPhone shows your Mac's readings live, in widgets and in disk alerts. It is coming soon to the App Store. It needs HealthBar on your Mac, with "Show on my iPhone" turned on in its Settings.
+
 ## Privacy
 
 HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone", which is off at first. Then the readings go, encrypted, to your own iPhone and your private iCloud. Once a day HealthBar asks GitHub whether there is a new version, and you can turn that off. See the [privacy policy](https://gethealthbar.app/privacy.html).

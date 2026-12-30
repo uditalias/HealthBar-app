@@ -44,6 +44,8 @@ section{scroll-margin-top:0}
 .hold{--u:44px;display:flex;align-items:center;gap:13px;width:max-content;max-width:100%;margin:34px 0 0;font-size:15px;color:var(--soft)}.hold .cap{width:44px;height:44px;flex:none}
 .go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:9px;background:var(--ink);color:var(--field);font-family:inherit;font-size:16px;font-weight:600;line-height:1;text-decoration:none;margin-top:26px}
 .go:hover{opacity:.86}.need{font-size:14px;color:var(--soft);margin-top:12px}
+#phone .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(36px,7vw,110px);align-items:center}#phone dl{margin-top:30px}#phone dl div{padding-block:13px;border-top:1px solid var(--line)}#phone .need{max-width:34em}.need a{color:inherit}.soon{font-weight:600;margin-top:18px}.store{display:inline-block;margin-top:20px}.store img{display:block}
+.phone{padding:9px;border-radius:50px;background:#0b0b0c;box-shadow:0 0 0 1.5px #6d6d72}.phone img{display:block;width:100%;height:auto;border-radius:41px}.phone .dk{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .phone .dk{display:block}:root:not([data-theme=light]) .phone .lt{display:none}}:root[data-theme=dark] .phone .dk{display:block}:root[data-theme=dark] .phone .lt{display:none}
 #brew{grid-column:1/-1;max-width:35rem}#brew h3{margin:0}.cmd{display:flex;align-items:stretch;margin-top:10px;border:1px solid var(--line);border-radius:9px;overflow:hidden}.cmd code{flex:1;min-width:0;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}.cmd button{flex:none;min-width:72px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.cmd button:hover{background:var(--line)}code{font-family:ui-monospace,Menlo,monospace}.need code{font-size:13px}
 /* drain */
 #drain{height:300vh}
@@ -57,7 +59,7 @@ section{scroll-margin-top:0}
 #note{position:fixed;z-index:7;top:50px;right:12px;width:min(350px,calc(100% - 24px));display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:16px;background:light-dark(#f7f7f8f2,#343437f2);box-shadow:0 0 0 .5px #0003,0 10px 34px #0003;font-size:13px;line-height:1.35;transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .3s ease-out,visibility 0s .3s}
 #note.f{transform:none;visibility:visible;transition-delay:0s}#note b{display:block;font-weight:600}#note svg{width:36px;flex:none}
 /* what took it */
-#find,#pick,#facts,#get{padding-block:clamp(56px,10vh,104px)}
+#find,#pick,#phone,#facts,#get{padding-block:clamp(56px,10vh,104px)}
 #find .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(36px,6vw,80px);margin-top:44px}
 .took{display:grid;gap:18px}.took div{display:grid;grid-template-columns:1fr auto;gap:6px 14px}.took span+span,label span+span{font-variant-numeric:tabular-nums}.took i{grid-column:1/-1;height:7px;border-radius:3.5px;background:var(--level);transition:width .4s}
 .took .gone{opacity:.5}.took .gone span+span{text-decoration:line-through}
@@ -90,13 +92,13 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 .h .gl{filter:drop-shadow(0 0 4px var(--k))}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .gl{filter:none}}:root[data-theme=light] .gl{filter:none}
 #pocket{--u:56px;position:fixed;z-index:9;left:16px;bottom:16px;width:56px;height:56px;transition:opacity .15s,visibility .15s}#pocket.off{opacity:0;visibility:hidden}
-@media(max-width:860px){#top{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:74px 40px;align-content:center}#loads{gap:8px}#loads button{padding:0 11px;font-size:14px}#bar{gap:12px}#bar b{font-size:0;gap:0}#stat{font-size:13px;gap:11px}#stat i{width:16px}#load>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}#load div div{grid-column:1/-1;grid-row:2;height:18px}#load b{font-size:19px}#find .two,#pick .wrap,#get .wrap,#facts dl div{grid-template-columns:minmax(0,1fr)}#bar a{display:none}#mini{justify-content:center}#mods>div{gap:12px}#get .wrap{padding-bottom:50px}#hud div{inset:46px 18px 20px}}
+@media(max-width:860px){#top{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:74px 40px;align-content:center}#loads{gap:8px}#loads button{padding:0 11px;font-size:14px}#bar{gap:12px}#bar b{font-size:0;gap:0}#stat{font-size:13px;gap:11px}#stat i{width:16px}#load>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}#load div div{grid-column:1/-1;grid-row:2;height:18px}#load b{font-size:19px}#find .two,#pick .wrap,#phone .wrap,#get .wrap,#facts dl div{grid-template-columns:minmax(0,1fr)}#bar a{display:none}#mini{justify-content:center}.phone{max-width:270px;margin-inline:auto}#mods>div{gap:12px}#get .wrap{padding-bottom:50px}#hud div{inset:46px 18px 20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#hud .h{transform:perspective(1000px) rotateY(-13deg)}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="heart" viewBox="0 0 1024 1024"><path transform="translate(512 806) rotate(-45)" d="M0-372A186 186 0 0 1 372-372V-70A70 70 0 0 1 302 0H70A70 70 0 0 1 0-70Z" fill="#c5aefa"/><path transform="translate(512 806) rotate(45)" d="M-372-372A186 186 0 0 1 0-372V-70A70 70 0 0 1-70 0H-302A70 70 0 0 1-372-70Z" fill="#d9c8fd"/><path transform="translate(512 806) rotate(45)" d="M-372-372H0V-70A70 70 0 0 1-70 0H-372Z" fill="#fbf9ff"/></symbol>
 <symbol id="icon" viewBox="0 0 1024 1024"><rect x="60" y="60" width="904" height="904" rx="210" fill="#7560a6"/><use href="#heart"/></symbol></svg>
 
-<header id="bar"><b><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>HealthBar</b><a href="#find">Disk space</a><a href="#get">Download</a><span id="stat"></span></header>
+<header id="bar"><b><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>HealthBar</b><a href="#find">Disk space</a><a href="#phone">iPhone</a><a href="#get">Download</a><span id="stat"></span></header>
 
 <main>
 <section id="top" class="wrap">
@@ -121,6 +123,16 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 
 <section id="pick"><div class="wrap"><div><h2>Settings</h2><p class="lead">Choose what the HUD shows and what stays in the menu bar. This list works: the HUD beside it and the bar at the top of this page follow it.</p><div id="mods"></div></div><div id="mini"></div></div></section>
 
+<section id="phone"><div class="wrap"><div><h2>On your iPhone</h2><p class="lead">HealthBar for iPhone shows your Mac’s readings when you are not sitting at it. If you have more than one Mac, they are all there.</p>
+<dl><div><dt>Live</dt><dd>On the same network, the readings move every second. Away from home, the latest ones come through your own iCloud.</dd></div>
+<div><dt>Widgets</dt><dd>Free disk space and other readings on the Home Screen and the Lock Screen.</dd></div>
+<div><dt>Disk alerts</dt><dd>A notification when a Mac is low on space or filling fast.</dd></div></dl>
+<!-- When the app is in the App Store, replace this line with the badge:
+<a class="store" href="https://apps.apple.com/app/id6854005758"><img src="img/app-store.svg" width="150" height="50" alt="Download on the App Store"></a> -->
+<p class="soon">Coming soon to the App Store.</p>
+<p class="need">It needs <a href="#get">HealthBar on your Mac</a> too. Install that first and turn on “Show on my iPhone” in its Settings. Use the same Apple Account on both, with iCloud Keychain on.</p></div>
+<div class="phone"><img class="lt" src="img/iphone-light.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"><img class="dk" src="img/iphone-dark.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"></div></div></section>
+
 <section id="facts"><div class="wrap"><h2>Details</h2><dl>
 <div><dt>Mouse</dt><dd>Clicks go through the HUD. It also shows over full-screen apps.</dd></div>
 <div><dt>CPU use</dt><dd>Under 1% of one core in the background, about 4% while the HUD is open.</dd></div>
@@ -130,7 +142,7 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 
 <section id="get"><div class="wrap"><div><h2>Download</h2><a class="go" href="https://github.com/uditalias/HealthBar-app/releases/latest">Download for Mac</a><p class="need">Version 0.6.0. Apple silicon, macOS 15 or later. Notarized by Apple.</p></div>
 <ol><li>Open the file and drag HealthBar to Applications.</li><li>Open it. It adds a reading to the menu bar.</li><li>Click it to see the shortcut for the HUD. You can change the shortcut in Settings.</li></ol>
-<div id="brew"><h3>With Homebrew</h3><div class="cmd"><code>brew install --cask uditalias/tap/healthbar</code><button type="button" id="copy">Copy</button></div><p class="need">To update it later: <code>brew upgrade --cask healthbar</code></p></div></div></section>
+<div id="brew"><h3>With Homebrew</h3><div class="cmd"><code>brew install --cask uditalias/tap/healthbar</code><button type="button" id="copy">Copy</button></div><p class="need">After that, HealthBar updates itself.</p></div></div></section>
 </main>
 
 <div id="note" role="status"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg><span></span></div>
