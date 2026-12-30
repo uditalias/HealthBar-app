@@ -29,10 +29,18 @@ When free space drops, HealthBar works out what took it. It also lists folders t
 2. Open HealthBar. macOS may ask once whether to open an app from the internet.
 3. Hold the shortcut to see the HUD. The HealthBar menu in the menu bar shows which one it is.
 
+Or with [Homebrew](https://brew.sh):
+
+```
+brew install --cask uditalias/tap/healthbar
+```
+
+To update it later, run `brew upgrade --cask healthbar`.
+
 HealthBar opens at login by default. You can turn that off in Settings.
 
 ## Privacy
 
-HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone", which is off at first. Then the readings go, encrypted, to your own iPhone and your private iCloud. See the [privacy policy](https://uditalias.github.io/HealthBar-app/privacy.html).
+HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone", which is off at first. Then the readings go, encrypted, to your own iPhone and your private iCloud. See the [privacy policy](https://gethealthbar.app/privacy.html).
 
 The numbers and folder names in these pictures are partly made up.

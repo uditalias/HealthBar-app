@@ -3,6 +3,7 @@
 <title>HealthBar for Mac</title>
 <meta name="claude:search" content="Landing page for HealthBar, a Mac system monitor. A 3D Mac stands like a game character with CPU, memory and temperature health bars over its head, and buttons load it with tabs, a video export or a game, which open as windows on its screen. Holding a key brings up a tilted HUD, and scrolling runs a build that moves all the readings.">
 <meta name="description" content="A HUD for your Mac: CPU, memory, GPU, temperature, network, battery and disk, over any app.">
+<link rel="canonical" href="https://gethealthbar.app/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400;500;600&display=swap">
 <style>
@@ -43,6 +44,7 @@ section{scroll-margin-top:0}
 .hold{--u:44px;display:flex;align-items:center;gap:13px;width:max-content;max-width:100%;margin:34px 0 0;font-size:15px;color:var(--soft)}.hold .cap{width:44px;height:44px;flex:none}
 .go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:9px;background:var(--ink);color:var(--field);font-family:inherit;font-size:16px;font-weight:600;line-height:1;text-decoration:none;margin-top:26px}
 .go:hover{opacity:.86}.need{font-size:14px;color:var(--soft);margin-top:12px}
+#brew{grid-column:1/-1;max-width:35rem}#brew h3{margin:0}.cmd{display:flex;align-items:stretch;margin-top:10px;border:1px solid var(--line);border-radius:9px;overflow:hidden}.cmd code{flex:1;min-width:0;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}.cmd button{flex:none;min-width:72px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.cmd button:hover{background:var(--line)}code{font-family:ui-monospace,Menlo,monospace}.need code{font-size:13px}
 /* drain */
 #drain{height:300vh}
 #stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:26px;overflow:clip;padding-top:38px}
@@ -127,7 +129,8 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 </dl></div></section>
 
 <section id="get"><div class="wrap"><div><h2>Download</h2><a class="go" href="https://github.com/uditalias/HealthBar-app/releases/latest">Download for Mac</a><p class="need">Version 0.5.0. Apple silicon, macOS 15 or later. Notarized by Apple.</p></div>
-<ol><li>Open the file and drag HealthBar to Applications.</li><li>Open it. It adds a reading to the menu bar.</li><li>Click it to see the shortcut for the HUD. You can change the shortcut in Settings.</li></ol></div></section>
+<ol><li>Open the file and drag HealthBar to Applications.</li><li>Open it. It adds a reading to the menu bar.</li><li>Click it to see the shortcut for the HUD. You can change the shortcut in Settings.</li></ol>
+<div id="brew"><h3>With Homebrew</h3><div class="cmd"><code>brew install --cask uditalias/tap/healthbar</code><button type="button" id="copy">Copy</button></div><p class="need">To update it later: <code>brew upgrade --cask healthbar</code></p></div></div></section>
 </main>
 
 <div id="note" role="status"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg><span></span></div>
@@ -258,4 +261,8 @@ getMac().then(({makeMac})=>{
  if(still.matches)setInterval(()=>seen&&draw(0),1000);
 }).catch(e=>{console.warn('No 3D here',e);$('mac').className='flat';$('mac').innerHTML=hud(false)});
 addEventListener('scroll',scroll,{passive:true});addEventListener('resize',scroll);setInterval(tick,1000);
-}</script></body></html>
+}
+{const b=document.getElementById('copy'),c=b.previousElementSibling;let back;
+b.onclick=async()=>{try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Press ⌘C'}
+clearTimeout(back);back=setTimeout(()=>b.textContent='Copy',2000)}}
+</script></body></html>
