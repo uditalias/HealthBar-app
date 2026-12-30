@@ -35,12 +35,12 @@ Or with [Homebrew](https://brew.sh):
 brew install --cask uditalias/tap/healthbar
 ```
 
-To update it later, run `brew upgrade --cask healthbar`.
+HealthBar keeps itself up to date. You can turn that off in Settings, or run `brew upgrade --cask healthbar` yourself.
 
 HealthBar opens at login by default. You can turn that off in Settings.
 
 ## Privacy
 
-HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone", which is off at first. Then the readings go, encrypted, to your own iPhone and your private iCloud. See the [privacy policy](https://gethealthbar.app/privacy.html).
+HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone", which is off at first. Then the readings go, encrypted, to your own iPhone and your private iCloud. Once a day HealthBar asks GitHub whether there is a new version, and you can turn that off. See the [privacy policy](https://gethealthbar.app/privacy.html).
 
 The numbers and folder names in these pictures are partly made up.
