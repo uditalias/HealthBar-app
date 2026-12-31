@@ -1,304 +1,70 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HealthBar for Mac</title>
-<meta name="claude:search" content="Landing page for HealthBar, a Mac system monitor. A 3D Mac stands like a game character with CPU, memory and temperature health bars over its head, and buttons load it with tabs, a video export or a game, which open as windows on its screen. Holding a key brings up a tilted HUD, and scrolling runs a build that moves all the readings.">
-<meta name="description" content="A HUD for your Mac: CPU, memory, GPU, temperature, network, battery and disk, over any app.">
+<meta name="claude:search" content="Landing page for HealthBar, a Mac system monitor. The opening is a heap of real app icons, each as big as its share of memory, CPU or disk space in an example; switching the reading makes the heap grow and settle again. Below are screenshots of the app window and Disk Detective, the HUD over a wall of app icons, a menu bar to try, and the iPhone app.">
+<meta name="description" content="See what takes up your Mac: free disk space, memory, CPU, temperature and more, in a window, in the menu bar, and in a HUD over any app.">
 <link rel="canonical" href="https://gethealthbar.app/">
-<link rel="preload" href="lib/sofia-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"Sofia Sans Condensed";font-weight:400 600;font-display:swap;src:url(lib/sofia-sans-condensed.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light dark;
---field:light-dark(#fff,#1c1c1e);--deep:light-dark(#e7e7ea,#38383b);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#66666c,#a4a4ab);--line:light-dark(#dcdce0,#3a3a3d);--accent:light-dark(#6a559c,#8f7bc4);
---h-ink:light-dark(#0b2536,#f2fcff);--h-disk:light-dark(#006c93,#7be6ff);--h-warn:light-dark(#a85000,#ffb84d);--h-crit:light-dark(#c8281c,#ff6b5e);
---h-cpu:light-dark(#0d7a36,#8dffb0);--h-eff:light-dark(#0a6c78,#5cd6c8);--h-mem:light-dark(#7a3fd1,#c9a6ff);--h-temp:light-dark(#be4014,#ff9d76);--h-gpu:light-dark(#2f5fd0,#7fa8ff);--h-net:light-dark(#0a755b,#5fe3c0);--h-bat:light-dark(#5b7000,#d4f06a);
---level:light-dark(#3d7d95,#7db4c8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root.low{--level:light-dark(#b8731c,#dca25a)}:root.out{--level:light-dark(#b2463a,#dc7a6e)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:44px}
-body{margin:0;background:var(--field);color:var(--ink);font:400 17px/1.5 -apple-system,BlinkMacSystemFont,system-ui,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,dl,dd{margin:0}
-h1,h2{font-weight:600;letter-spacing:-.018em;line-height:1.2;text-wrap:balance}h1{font-size:clamp(30px,3.2vw,44px)}h2{font-size:clamp(26px,2.4vw,34px)}h3{font-size:17px;font-weight:600;margin-bottom:18px}
-p{max-width:34em;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
-.lead{margin-top:14px;color:var(--soft)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.wrap{width:min(1080px,100%);margin-inline:auto;padding-inline:clamp(20px,4vw,40px)}
-section{scroll-margin-top:0}
-/* menu bar */
-#bar{position:fixed;inset:0 0 auto;height:38px;z-index:6;display:flex;align-items:center;gap:20px;padding-inline:16px;background:light-dark(#f4f4f6e6,#2a2a2de6);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:14px}
-#bar b{display:flex;align-items:center;gap:7px;margin-right:auto;font-weight:600}#bar b svg{width:19px}
-#bar a{line-height:38px;text-decoration:none}#bar a:hover{text-decoration:underline}
-#stat{display:flex;align-items:center;gap:14px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-#stat span{display:flex;align-items:center;gap:5px}#stat .lv{color:var(--level)}#stat .hot{color:var(--h-warn)}
-#stat i{flex:none;width:26px;height:9px;border-radius:2.5px;overflow:hidden;background:color-mix(in srgb,var(--c) 30%,transparent)}#stat i::before{content:"";display:block;height:100%;background:var(--c);width:calc(var(--f)*100%)}
-/* hero */
-#top{width:min(1280px,100%);min-height:min(100svh,900px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(28px,3.5vw,56px);align-items:center;padding-block:58px 34px}
-#mac{position:relative}#mac canvas{display:block;width:100%;aspect-ratio:1.06;-webkit-mask:linear-gradient(to right,#0000,#000 7%,#000 93%,#0000);mask:linear-gradient(to right,#0000,#000 7%,#000 93%,#0000)}#mac.flat{display:flex;justify-content:center;height:560px}
-#loads{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-#loads button{font:inherit;font-size:15px;color:var(--ink);min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:light-dark(#fafafb,#242427);cursor:pointer}
-#loads button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.key{all:unset;box-sizing:border-box;cursor:pointer;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:calc(var(--u)*.13)}
-.key:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.cap{display:block;width:100%;height:100%;border-radius:calc(var(--u)*.2);box-shadow:0 1px 0 #0006,0 2px 3px #0003;background:#7560a6;transition:transform .07s,background-color .07s}.cap svg{width:100%;display:block}
-.on .cap{transform:translateY(2px) scale(.97);background:#5f4c8c;box-shadow:none}
-.hold{--u:44px;display:flex;align-items:center;gap:13px;width:max-content;max-width:100%;margin:34px 0 0;font-size:15px;color:var(--soft)}.hold .cap{width:44px;height:44px;flex:none}
-.go{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 20px 0 16px;border-radius:12px;background:var(--ink);color:var(--field);font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;margin-top:26px}
-.go svg{width:28px;height:28px;flex:none;fill:currentColor}.go path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.go rect{opacity:.32;transition:opacity .12s}.go rect:nth-of-type(-n+2),.go:hover rect{opacity:1}.go:hover rect:nth-of-type(3){transition-delay:.05s}.go:hover rect:nth-of-type(4){transition-delay:.1s}.go:hover rect:nth-of-type(5){transition-delay:.15s}.go:hover path{transform:translateY(1.5px)}.go b{font-weight:inherit}.go span{display:block;font-size:13px;font-weight:400;opacity:.7;font-variant-numeric:tabular-nums}.go:active{transform:translateY(1px)}.go:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.get2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}.get2 .go{margin:0}.go.two{padding:0 18px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.get2 .store{margin:0}#try{max-width:none;text-align:center;font-size:15px;color:var(--soft);margin-bottom:12px}#phone ol{margin:26px 0 0;padding-left:1.3em}#phone li+li{margin-top:6px}.need{font-size:14px;color:var(--soft);margin-top:12px}
-#phone .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(36px,7vw,110px);align-items:center}#phone dl{margin-top:30px}#phone dl div{padding-block:13px;border-top:1px solid var(--line)}#phone .need{max-width:34em}.need a{color:inherit}.soon{font-weight:600;margin-top:18px}.store{display:inline-block;margin-top:20px}.store img{display:block}
-.phone{padding:9px;border-radius:50px;background:#0b0b0c;box-shadow:0 0 0 1.5px #6d6d72}.phone img{display:block;width:100%;height:auto;border-radius:41px}.phone .dk{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .phone .dk{display:block}:root:not([data-theme=light]) .phone .lt{display:none}}:root[data-theme=dark] .phone .dk{display:block}:root[data-theme=dark] .phone .lt{display:none}
-#brew{grid-column:1/-1;max-width:35rem}#brew h3{margin:0}.cmd{display:flex;align-items:stretch;margin-top:10px;border:1px solid var(--line);border-radius:9px;overflow:hidden}.cmd code{flex:1;min-width:0;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}.cmd button{flex:none;min-width:72px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.cmd button:hover{background:var(--line)}code{font-family:ui-monospace,Menlo,monospace}.need code{font-size:13px}
-/* drain */
-#drain{height:300vh}
-#stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:26px;overflow:clip;padding-top:38px}
-#load{display:grid;gap:clamp(12px,2.4vh,22px)}
-#load>div{display:grid;grid-template-columns:120px minmax(0,1fr) 116px;gap:20px;align-items:center;color:var(--c)}
-#load span{color:var(--ink)}#load b{font-weight:500;font-size:24px;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
-#load div div{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:clamp(1px,.2vw,3px);height:clamp(22px,4vh,34px)}
-#load i{background:var(--deep)}#load i.f{background:currentColor}
-#say{display:grid;min-height:4.8em}#say p{grid-area:1/1;opacity:0;font-size:19px}#say p.f{opacity:1}
-#note{position:fixed;z-index:7;top:50px;right:12px;width:min(350px,calc(100% - 24px));display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:16px;background:light-dark(#f7f7f8f2,#343437f2);box-shadow:0 0 0 .5px #0003,0 10px 34px #0003;font-size:13px;line-height:1.35;transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .3s ease-out,visibility 0s .3s}
-#note.f{transform:none;visibility:visible;transition-delay:0s}#note b{display:block;font-weight:600}#note svg{width:36px;flex:none}
-/* the window */
-.shot{margin-top:40px}.shot img{display:block;width:100%;height:auto;border-radius:clamp(8px,1.6vw,20px);box-shadow:0 0 0 1px var(--line),0 18px 50px -18px #0006}.shot .dk{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shot .dk{display:block}:root:not([data-theme=light]) .shot .lt{display:none}}:root[data-theme=dark] .shot .dk{display:block}:root[data-theme=dark] .shot .lt{display:none}
-/* what took it */
-#find,#pick,#phone,#window,#facts,#get{padding-block:clamp(56px,10vh,104px)}
-#find .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(36px,6vw,80px);margin-top:44px}
-.took{display:grid;gap:18px}.took div{display:grid;grid-template-columns:1fr auto;gap:6px 14px}.took span+span,label span+span{font-variant-numeric:tabular-nums}.took i{grid-column:1/-1;height:7px;border-radius:3.5px;background:var(--level);transition:width .4s}
-.took .gone{opacity:.5}.took .gone span+span{text-decoration:line-through}
-#rows label{display:grid;grid-template-columns:18px 1fr auto;gap:0 11px;align-items:center;padding-block:9px;cursor:pointer}
-#rows small{grid-column:2/-1;font-size:14px;color:var(--soft)}
-input{appearance:none;width:18px;height:18px;margin:0;border:1px solid light-dark(#a9a9ae,#6d6d73);border-radius:5px;cursor:pointer;display:grid;place-items:center;flex:none}
-input:checked{background:var(--accent);border-color:var(--accent)}input:checked::after{content:"";width:9px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
-#clear{margin-top:16px;border:0;cursor:pointer}#clear:disabled{background:var(--deep);color:var(--soft);cursor:default}
-#done{min-height:1.5em;margin-top:12px}
-/* choose */
-#pick .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(36px,7vw,110px);align-items:center}
-#mods{margin-top:30px;border:1px solid var(--line);border-radius:10px;padding-inline:16px;background:light-dark(#fafafb,#242427)}
-#mods>div{display:flex;align-items:center;gap:16px;min-height:42px;font-size:15px}#mods>div+div{border-top:1px solid var(--line)}#mods>div>span{margin-right:auto}
-#mods label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:42px;white-space:nowrap}
-#mini{height:min(660px,74svh);display:flex;align-items:center;justify-content:flex-end}
-/* last */
-#facts dl{margin-top:30px}#facts dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 40px;padding-block:15px;border-top:1px solid var(--line)}dt{font-weight:600}dd{color:var(--soft);max-width:36em}
-#get .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(36px,6vw,80px);align-items:start}
-ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
-/* HUD */
-#hud{position:fixed;inset:0 0 0 auto;width:min(640px,100%);z-index:8;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
-.on #hud{opacity:1;visibility:visible;transition:opacity .1s}
-#hud::before,#hud::after{content:"";position:absolute;inset:0;-webkit-mask:var(--m);mask:var(--m);--m:linear-gradient(to right,#0000 0,#0001 6%,#0006 17%,#000b 25%,#000 38%)}
-#hud::before{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
-#hud::after{background:linear-gradient(light-dark(#c9edff,#04202e),light-dark(#e8f2ff,#03111b),light-dark(#eddfff,#0b1026));opacity:light-dark(.62,.86);opacity:.84}
-#hud div{position:absolute;inset:52px 24px 20px;z-index:1;display:flex;justify-content:flex-end;align-items:center}
-.h{height:100%;max-height:1180px;max-width:100%;overflow:visible;transform:perspective(1000px) rotateY(-13deg);transform-origin:right center;font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;fill:var(--h-ink)}
-#hud .h{transform:perspective(1000px) rotateY(-13deg) translateX(24px);transition:transform .18s ease-out}.on #hud .h{transform:perspective(1000px) rotateY(-13deg)}
-.h .spin{transform-box:view-box;animation:r 60s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
-.h .gl{filter:drop-shadow(0 0 4px var(--k))}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .gl{filter:none}}:root[data-theme=light] .gl{filter:none}
-#pocket{--u:56px;position:fixed;z-index:9;left:16px;bottom:16px;width:56px;height:56px;transition:opacity .15s,visibility .15s}#pocket.off{opacity:0;visibility:hidden}@media(max-width:860px),(max-height:500px){#pocket:not(.here){opacity:0;visibility:hidden}}
-@media(max-width:860px){#top{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:74px 40px;align-content:center}#loads{gap:8px}#loads button{padding:0 11px;font-size:14px}#bar{gap:12px}#bar b{font-size:0;gap:0}#stat{font-size:13px;gap:11px}#stat i{width:16px}#load>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}#load div div{grid-column:1/-1;grid-row:2;height:18px}#load b{font-size:19px}#find .two,#pick .wrap,#phone .wrap,#get .wrap,#facts dl div{grid-template-columns:minmax(0,1fr)}#bar a{display:none}#mini{justify-content:center}.phone{max-width:270px;margin-inline:auto}#mods>div{gap:12px}#get .wrap{padding-bottom:50px}#hud div{inset:46px 18px 20px}}
-footer{display:flex;flex-wrap:wrap;gap:4px 26px;padding-block:14px 26px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer a,footer button{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}footer :hover{text-decoration:underline}footer :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.asks #pocket{opacity:0;visibility:hidden}@media(max-width:480px){#ask{width:calc(100% - 32px)!important}}
-@media(max-width:860px){#stage{padding-bottom:88px}#find,#pick,#phone,#window,#facts,#get{padding-block:52px}#get .wrap{padding-bottom:20px}#rows label{padding-block:11px}#mods label,#mods>div{min-height:46px}.lead a,.need a,#phone li a,#facts a{padding-block:12px}.lead a{white-space:nowrap}}
-@media(max-width:480px){.get2 .go{flex:1 1 auto}#top{padding-top:66px}.hold{margin-top:26px}#loads{flex-wrap:nowrap}#loads button{flex:1 1 auto;padding:0 6px}#mods{padding-inline:14px}}
-/* Apple's badge keeps its proportions, so in a narrow column the Mac button gives way to it */
-#top>div:first-child{container-type:inline-size}
-@container(max-width:348px){.get2 .go{padding:0 12px;gap:9px}}
-@container(max-width:385px){.get2:has(.store) .go{flex:1 1 0;min-height:48px;padding:0 8px;gap:9px;justify-content:center;font-size:15px;white-space:nowrap}.get2:has(.store) .go svg{width:24px;height:24px}.get2:has(.store) .go span{font-size:12px}.get2 .store img{width:144px;height:48px}}
-@container(max-width:344px){.get2:has(.store) .go svg{display:none}}
-@container(max-width:305px){.get2:has(.store) .go{flex:none;width:162px;min-height:54px}.get2 .store img{width:162px;height:54px}}
-@media(max-width:374px){#stat{gap:9px;font-size:12px}#stat i{display:none}#mods{padding-inline:12px}#mods>div{gap:9px;font-size:13px}#mods label{gap:5px}#loads button{font-size:13px;padding:0 4px}.cmd code{font-size:12px;padding-inline:10px}.cmd button{min-width:60px;padding:0 8px}}
-@media(max-width:860px) and (max-height:620px){#stage{gap:12px;padding-bottom:80px}#say{min-height:3.6em}#say p{font-size:16px}#load{gap:9px}#load div div{height:14px}}
-/* a phone on its side */
-@media(max-height:500px) and (min-width:640px){#top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding-block:56px 28px}#mac canvas{max-height:none}#phone .wrap,#pick .wrap{grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:36px}.phone{max-width:230px}#mini{height:460px}#stage{gap:8px;padding-bottom:0}#say{min-height:2em;padding-left:76px}#load{grid-template-columns:1fr 1fr;gap:12px 32px;padding-left:76px}#load>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}#load div div{grid-column:1/-1;grid-row:2;height:18px}#load b{font-size:19px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#hud .h{transform:perspective(1000px) rotateY(-13deg)}}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="heart" viewBox="0 0 1024 1024"><path transform="translate(512 806) rotate(-45)" d="M0-372A186 186 0 0 1 372-372V-70A70 70 0 0 1 302 0H70A70 70 0 0 1 0-70Z" fill="#c5aefa"/><path transform="translate(512 806) rotate(45)" d="M-372-372A186 186 0 0 1 0-372V-70A70 70 0 0 1-70 0H-302A70 70 0 0 1-372-70Z" fill="#d9c8fd"/><path transform="translate(512 806) rotate(45)" d="M-372-372H0V-70A70 70 0 0 1-70 0H-372Z" fill="#fbf9ff"/></symbol>
-<symbol id="icon" viewBox="0 0 1024 1024"><rect x="60" y="60" width="904" height="904" rx="210" fill="#7560a6"/><use href="#heart"/></symbol></svg>
+<link rel="icon" href="img/icon.webp">
+<link rel="stylesheet" href="site.css">
+</head><body>
 
-<header id="bar"><b><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg>HealthBar</b><a href="#find">Disk space</a><a href="#phone">iPhone</a><a href="#get">Download</a><span id="stat"></span></header>
+<header id="bar"><a class="name" href="#top"><img src="img/icon.webp" width="34" height="34" alt="">HealthBar</a>
+<nav aria-label="Sections"><a href="#window">Window</a><a href="#disk">Disk space</a><a href="#hud">HUD</a><a href="#menubar">Menu bar</a><a href="#phone">iPhone</a></nav>
+<a class="get" href="#get">Download</a></header>
 
 <main>
-<section id="top" class="wrap">
-<div><h1>A HUD for your Mac.</h1>
-<p class="lead">CPU, memory, GPU, temperature, network, battery and disk. They show over any app while you hold a shortcut, and the ones you pick stay in the menu bar.</p>
-<p class="lead">The iPhone app shows the same readings, also when you are away from the Mac. <a href="#phone">How it works</a></p>
-<div class="get2"><a class="go" href="https://github.com/uditalias/HealthBar-app/releases/latest"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v13.5M10 12l6 6 6-6"/><rect x="3" y="23" width="4.4" height="5" rx="1.2"/><rect x="8.4" y="23" width="4.4" height="5" rx="1.2"/><rect x="13.8" y="23" width="4.4" height="5" rx="1.2"/><rect x="19.2" y="23" width="4.4" height="5" rx="1.2"/><rect x="24.6" y="23" width="4.4" height="5" rx="1.2"/></svg><b>Download for Mac <span>Version 0.8.0</span></b></a><!-- badge --><a class="go two" href="#phone"><b>iPhone app <span>Coming soon</span></b></a><!-- /badge --></div>
-<p class="need">For Macs with macOS 15 or later, Apple silicon or Intel. The iPhone app needs iOS 18, and HealthBar on your Mac.</p>
-<button class="key hold"><span class="cap"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#heart"/></svg></span><span id="hint"></span></button></div>
-<div><div id="mac" role="img" aria-label="A Mac with health bars for CPU, memory and chip temperature floating over it, and an iPhone beside it that shows the same readings"><canvas></canvas></div>
-<p id="try">Give the Mac some work, and watch it and the iPhone.</p>
-<div id="loads" role="group" aria-label="Give the Mac something to do"><button aria-pressed="false" data-l="tabs">Open 60 tabs</button><button aria-pressed="false" data-l="video">Export a video</button><button aria-pressed="false" data-l="game">Play a game</button></div></div>
+<section id="top">
+<div class="say"><h1>See what takes up your Mac</h1>
+<p>HealthBar shows free disk space, memory, CPU, temperature and more. It splits CPU and memory by app, and names what took your disk space.</p>
+<div class="act"><a class="dl" href="https://github.com/uditalias/HealthBar-app/releases/latest"><b>Download for Mac</b><span>Version 0.8.0</span></a>
+<p class="need">macOS 15 or later,<br>Apple silicon or Intel</p></div></div>
+<div class="meter" id="meter"><div class="seg" role="group" aria-label="Reading"><button type="button" data-m="mem" aria-pressed="true">Memory</button><button type="button" data-m="cpu" aria-pressed="false">CPU</button><button type="button" data-m="disk" aria-pressed="false">Disk space</button></div>
+<p class="big" id="big" aria-live="polite"><b>53</b> of 64 GB used</p>
+<div class="share" id="share" aria-hidden="true"></div>
+<p class="key">An example, not measurements. Bigger icon, bigger share.</p></div>
+<div id="pile" aria-hidden="true"></div>
+<div id="tag" aria-hidden="true"><img src="img/icon.webp" alt=""><span></span></div>
 </section>
 
-<section id="phone"><div class="wrap"><div><h2>On your iPhone</h2><p class="lead">HealthBar for iPhone shows your Mac’s readings when you are not sitting at it. If you have more than one Mac, they are all there.</p>
-<dl><div><dt>Live</dt><dd>On the same network, the readings move every second. Away from home, the latest ones come through your own iCloud.</dd></div>
-<div><dt>Widgets</dt><dd>Free disk space and other readings on the Home Screen and the Lock Screen.</dd></div>
-<div><dt>Disk alerts</dt><dd>A notification when a Mac is low on space or filling fast.</dd></div></dl>
-<ol><li><a href="#get">Install HealthBar on your Mac.</a></li><li>In its Settings, turn on “Show on my iPhone and other Macs”.</li><li>Open HealthBar on your iPhone. Your Mac appears by itself.</li></ol>
-<p class="need">Use the same Apple Account on both, with iCloud Keychain on.</p>
-<!-- When the app is in the App Store, replace this line with the badge:
-<a class="store" href="https://apps.apple.com/app/id6854005758"><img src="img/app-store.svg" width="162" height="54" alt="Download on the App Store"></a> -->
-<p class="soon">Coming soon to the App Store.</p></div>
-<div class="phone"><img class="lt" src="img/iphone-light.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"><img class="dk" src="img/iphone-dark.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"></div></div></section>
+<section id="window"><div class="wrap two"><h2>The whole Mac in one window</h2><p>CPU and memory are split by app, and storage by what took it lately. Below them are the last day of CPU load, temperature, graphics, network and battery. Close the window and the menu bar item keeps running.</p></div>
+<div class="shot"><picture><source srcset="img/window-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/window-light.webp" width="1720" height="1597" loading="lazy" alt="The HealthBar window on a MacBook Pro: 127 GB available, and CPU at 43% and 26 of 36 GB of memory, each split by app with Xcode, Chrome and Figma first"></picture></div></section>
 
-<section id="window"><div class="wrap"><h2>All your Macs in one window</h2><p class="lead">Open HealthBar to see this Mac, the last day of CPU load, and your other Macs. Settings are there too. When you close the window, the menu bar item stays.</p>
-<div class="shot"><img class="lt" src="img/window-light.webp" width="1720" height="1286" loading="lazy" alt="The HealthBar window on a MacBook Pro, with storage, CPU, memory and more, and a Mac mini and a MacBook Air in the sidebar"><img class="dk" src="img/window-dark.webp" width="1720" height="1286" loading="lazy" alt="The HealthBar window on a MacBook Pro, with storage, CPU, memory and more, and a Mac mini and a MacBook Air in the sidebar"></div></div></section>
-
-<section id="drain" aria-label="The readings change as you scroll"><div id="stage">
-<div class="wrap"><div id="say"><p>Nothing much is running. Scroll to start a build.</p><p>CPU and GPU go up, and the chip gets warmer.</p><p>Memory fills up. In the menu bar it turns orange when macOS runs short.</p><p>The build is done and the Mac calms down. The disk has 34 GB less.</p></div></div>
-<div class="wrap"><div id="load" aria-hidden="true"></div></div></div></section>
-
-<section id="find"><div class="wrap"><h2>What took disk space</h2>
-<p class="lead">When free space drops, HealthBar lists what grew. Next to it are folders that developer tools can rebuild. Try clearing some.</p>
-<div class="two"><div><h3>What took it</h3><div class="took" id="took"></div></div>
-<form id="form"><h3>Safe to clear</h3><div id="rows"></div><button class="go" id="clear"></button><p id="done" role="status"></p></form></div>
+<section id="disk"><div class="wrap side">
+<div class="shot"><picture><source srcset="img/detective-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/detective-light.webp" width="1720" height="1597" loading="lazy" alt="Disk Detective: 18.5 GB used since yesterday evening, with SpaceGame build, Xcode DerivedData and Downloads as the largest parts"></picture></div>
+<div><h2>What took the disk space</h2>
+<p>When free space drops, Disk Detective lists what grew and when. A notification comes if the disk is filling fast or goes below the minimum you set.</p>
+<div class="note"><img src="img/icon.webp" width="38" height="38" alt=""><p><b>The disk is filling fast</b>41.8 GB left. At this rate it drops below 25 GB in about 20 minutes. Most of the space went to SpaceGame build.</p></div>
+<h3>Folders it can clear for you</h3>
+<ul><li><img src="img/small/xcode.webp" width="52" height="52" alt="" loading="lazy"><p><b>Xcode DerivedData</b>Next build starts from scratch.</p></li><li><img src="img/small/xcode.webp" width="52" height="52" alt="" loading="lazy"><p><b>iOS device support</b>Xcode copies it again from the iPhone.</p></li><li><img src="img/small/unity.webp" width="52" height="52" alt="" loading="lazy"><p><b>Unity Library</b>Next open will be slow once.</p></li><li><img src="img/small/terminal.webp" width="52" height="52" alt="" loading="lazy"><p><b>uv cache</b>Python packages will download again.</p></li></ul>
+<p class="small">Only the folders you tick, after you confirm. They do not go to the Trash.</p></div>
 </div></section>
 
-<section id="pick"><div class="wrap"><div><h2>Settings</h2><p class="lead">Choose what the HUD shows and what stays in the menu bar. This list works: the HUD beside it and the bar at the top of this page follow it.</p><div id="mods"></div></div><div id="mini"></div></div></section>
+<section id="hud" class="on"><div id="wall" aria-hidden="true"></div>
+<img class="live" src="img/hud.webp" width="1280" height="2880" loading="lazy" alt="The HUD: clock, a ring with 127 GB free, what took space, CPU cores, memory, chip temperature, graphics, network and battery">
+<div class="wrap"><h2>A HUD over any app</h2><p>Hold the shortcut and the readings appear at the side of the screen, also over a full-screen app. Let go and they are gone. Clicks go through to what is under them.</p>
+<button type="button" id="hold"><img src="img/icon.webp" width="56" height="56" alt=""><span>Hold to see the HUD</span></button></div></section>
 
-<section id="facts"><div class="wrap"><h2>Details</h2><dl>
-<div><dt>Mouse</dt><dd>Clicks go through the HUD. It also shows over full-screen apps.</dd></div>
-<div><dt>CPU use</dt><dd>Under 1% of one core in the background, about 4% while the HUD is open.</dd></div>
-<div><dt>Privacy</dt><dd>The apps have no account and no analytics. Readings leave your Mac only if you turn on sharing with your iPhone and other Macs. <a href="privacy.html">Privacy policy</a></dd></div>
-<div><dt>Deleting</dt><dd>Only the folders you tick, after you confirm. They don’t go to the Trash.</dd></div>
-</dl></div></section>
+<section id="menubar"><div class="strip"><p aria-hidden="true"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></p><div id="strip"></div><time aria-hidden="true">Thu 31 Dec&nbsp; 21:12</time></div>
+<div class="wrap two"><div><h2>The readings you want, always in the menu bar</h2><p>It starts with free disk space only. Add what you like, here and in Settings.</p></div><div><div class="pick" id="pick"></div></div></div></section>
 
-<section id="get"><div class="wrap"><div><h2>Download</h2><a class="go" href="https://github.com/uditalias/HealthBar-app/releases/latest"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v13.5M10 12l6 6 6-6"/><rect x="3" y="23" width="4.4" height="5" rx="1.2"/><rect x="8.4" y="23" width="4.4" height="5" rx="1.2"/><rect x="13.8" y="23" width="4.4" height="5" rx="1.2"/><rect x="19.2" y="23" width="4.4" height="5" rx="1.2"/><rect x="24.6" y="23" width="4.4" height="5" rx="1.2"/></svg><b>Download for Mac <span>Version 0.8.0</span></b></a><p class="need">Apple silicon or Intel, macOS 15 or later. Notarized by Apple.</p></div>
-<ol><li>Open the file and drag HealthBar to Applications.</li><li>Open it. It adds a reading to the menu bar.</li><li>Click it to see the shortcut for the HUD. You can change the shortcut in Settings.</li></ol>
-<div id="brew"><h3>With Homebrew</h3><div class="cmd"><code>brew install --cask uditalias/tap/healthbar</code><button type="button" id="copy">Copy</button></div><p class="need">After that, HealthBar updates itself.</p></div></div></section>
-<footer class="wrap"><a href="privacy.html">Privacy policy</a><a href="https://github.com/uditalias/HealthBar-app">GitHub</a><button type="button" data-visits>Counting visits</button></footer>
+<section id="phone"><div class="wrap side">
+<div><h2>Your other Macs, and your iPhone</h2><p>The window lists all your Macs, and you see each one’s readings. The iPhone app shows the same readings, in widgets and away from home too, and tells you when a Mac is low on disk space.</p>
+<ol><li>Install HealthBar on each Mac.</li><li>In Settings, turn on “Show on my iPhone and other Macs”.</li><li>Use the same Apple Account on all of them, with iCloud Keychain on.</li></ol>
+<!-- badge: when the iPhone app is out, replace this paragraph with
+<a href="https://apps.apple.com/app/id6854005758"><img src="img/app-store.svg" height="54" alt="Download on the App Store"></a> -->
+<p class="soon"><img src="img/icon.webp" width="52" height="52" alt=""><span><b>HealthBar for iPhone</b>Coming soon to the App Store. Needs iOS 18.</span></p>
+<p class="small">Readings are encrypted, and only your own devices can read them.</p></div>
+<div class="devices"><picture><source srcset="img/mini-dark.webp" media="(prefers-color-scheme:dark)"><img class="mac" src="img/mini-light.webp" width="1720" height="1597" loading="lazy" alt="The HealthBar window showing a Mac mini with 38.6 GB available, with its CPU and memory split by app, chosen from three Macs in the sidebar"></picture>
+<div class="ph"><picture><source srcset="img/iphone-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/iphone-light.webp" width="804" height="1748" loading="lazy" alt="HealthBar on iPhone, showing a MacBook Pro with 212 GB free, and its CPU and memory split by app"></picture></div></div>
+</div></section>
+
+<section id="get"><div class="wrap two"><div><h2>Download HealthBar</h2>
+<div class="act"><a class="dl" href="https://github.com/uditalias/HealthBar-app/releases/latest"><b>Download for Mac</b><span>Version 0.8.0</span></a><p class="need">macOS 15 or later,<br>Apple silicon or Intel</p></div></div>
+<div><p>Open the file, drag HealthBar to Applications and open it. The menu of its menu bar item shows the shortcut for the HUD.</p>
+<p class="brew">With Homebrew:</p><div class="cmd"><code>brew install --cask uditalias/tap/healthbar</code><button type="button" id="copy">Copy</button></div>
+<p class="plain">HealthBar uses under 1% of one CPU core in the background, and about 4% while the HUD is open. It has no account and no analytics, and readings leave your Mac only if you turn on sharing (<a href="privacy.html">privacy policy</a>). It is signed and notarized by Apple, and installs new versions by itself unless you turn that off in Settings.</p></div></div>
+<div class="dock" id="dock" aria-hidden="true"></div></section>
 </main>
 
-<div id="note" role="status"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon"/></svg><span></span></div>
-<button class="key off" id="pocket" aria-label="Hold to show the HUD"><span class="cap"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#heart"/></svg></span></button>
-<div id="hud" aria-hidden="true"><div></div></div>
-
-<script>{
-const $=i=>document.getElementById(i),root=document.documentElement;
-const START=71.4,TOTAL=995;
-const took=[{n:'SpaceGame build',g:18.2,s:'Unity Library, SpaceGame',w:'Next open will be slow once.'},{n:'Xcode DerivedData',g:9.6,s:'Xcode DerivedData',w:'Next build starts from scratch.'},{n:'uv cache',g:3.9,s:'uv cache',w:'Python packages will download again.'},{n:'Downloads',g:2.4}];
-const sum=took.reduce((a,t)=>a+t.g,0);
-const mods=[['disk','Free disk space','--h-disk'],['cpu','CPU','--h-cpu'],['mem','Memory','--h-mem'],['temp','Chip temperature','--h-temp'],['gpu','GPU','--h-gpu'],['net','Network','--h-net'],['bat','Battery','--h-bat'],['clock','Clock and date','--h-disk']];
-const on=Object.fromEntries(mods.map(m=>[m[0],true]));
-let drained=0,cleared=0,held=false;
-const left=t=>t.done?0:t.g*drained;
-const free=()=>START-took.reduce((a,t)=>a+left(t),0);
-const level=f=>f<25?'--h-crit':f<50?'--h-warn':'--h-disk';
-
-/* Drawn with the sizes the app uses. */
-const cores=Array(16).fill(.2);const live={load:.2,mem:37,temp:47,gpu:12,down:420,up:36,bat:86};let work=0;
-const P=(r,a)=>{a=(a-90)*Math.PI/180;return(161+r*Math.cos(a)).toFixed(1)+' '+(167+r*Math.sin(a)).toFixed(1)};
-const arc=(r,a,b)=>`M${P(r,a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${P(r,b)}`;
-const T=(x,y,s,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`;
-const end='text-anchor="end"',mid='text-anchor="middle"',dim='opacity=".85"';
-const bar=(x,y,w,h,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(${c})" opacity=".2"/><rect x="${x}" y="${y}" width="${(w*f).toFixed(1)}" height="${h}" fill="var(${c})"/>`;
-const speed=v=>v<1000?Math.round(v)+' KB/s':(v/1000).toFixed(1)+' MB/s';
-let ticks='';for(let i=0;i<120;i++)ticks+=`M${P(i%10?151:149,i*3)}L${P(i%10?156:160,i*3)}`;
-const part={
-clock(){const d=new Date();return[62,T(0,50,58,d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),'font-weight="500" class="gl" style="--k:var(--h-disk)"')+T(322,26,21,d.toLocaleDateString('en',{weekday:'long'}),end+' font-weight="600" fill="var(--h-disk)"')+T(322,49,19,d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}),end+dim)]},
-disk(){const f=free(),c=level(f);let g='';for(let i=0;i<75;i++)g+=arc(132,-150+i*4,-147.3+i*4);
-return[334,`<g fill="none" stroke="var(${c})"><path d="${g}" stroke-width="16" opacity=".26"/><path d="${arc(112,10,95)}${arc(112,130,150)}${arc(112,215,330)}" stroke-width="1.5" opacity=".7"/><path class="spin" style="transform-origin:161px 167px;animation-delay:-${(performance.now()/1000%60).toFixed(2)}s" d="${ticks}" opacity=".55"/><path class="gl" style="--k:var(${c})" d="${arc(132,150-Math.max(1.5,f/TOTAL*300),150)}" stroke-width="24"/></g>`
-+T(161,122,17,'Macintosh HD',mid+' opacity=".8"')+T(161,190,76,f.toFixed(1),mid+` font-weight="500" class="gl" style="--k:var(${c})"`)+T(161,220,21,'GB free',mid)+T(161,286,17,moving?'Filling fast':'Steady',mid+` font-weight="600" fill="var(${c})"`)+T(161,306,16,'of 995 GB',mid+dim)]},
-drop(){const t=took.filter(t=>!t.done&&left(t)>.05).slice(0,3),s=took.reduce((a,t)=>a+left(t),0),c=['--h-warn','--h-temp','--h-mem'];
-return[60+t.length*36,T(0,28,19,'Went just now',dim)+T(322,28,30,'−'+s.toFixed(1)+' GB',end+' font-weight="500" fill="var(--h-warn)"')+t.map((t,i)=>T(0,58+i*36,16,t.n)+T(322,58+i*36,16,left(t).toFixed(1)+' GB',end+' font-weight="600"')+bar(0,65+i*36,322,5,left(t)/left(took.find(t=>!t.done)),c[i])).join('')]},
-cpu(){return[122,T(0,30,19,'CPU',dim)+T(37,30,15,'12 performance<tspan dx="9" fill="var(--h-eff)">4 efficiency</tspan>','fill="var(--h-cpu)"')+T(322,32,38,Math.round(live.load*100)+'%',end+' font-weight="500" fill="var(--h-cpu)"')+cores.map((v,i)=>{const x=i*20+(i>11?8:0),h=Math.max(2,52*v);return`<rect x="${x}" y="44" width="14" height="52" fill="var(--h-${i>11?'eff':'cpu'})" opacity=".16"/><rect x="${x}" y="${96-h}" width="14" height="${h}" fill="var(--h-${i>11?'eff':'cpu'})"/>`}).join('')+T(0,117,16,doing.has('video')?'Final Cut Pro':doing.has('game')?'SpaceGame':'Unity','opacity=".8"')+T(322,117,16,Math.round(live.load*45)+'%',end+' opacity=".8"')]},
-mem(){let b='';for(let i=0;i<32;i++)b+=`<rect x="${(i*10.16).toFixed(1)}" y="46" width="7.1" height="18" fill="var(--h-mem)" opacity="${(i+.5)/32<live.mem/64?1:.18}"/>`;return[90,T(0,30,19,'Memory',dim)+T(322,32,38,`${Math.round(live.mem)} <tspan font-size="19">of 64 GB</tspan>`,end+' font-weight="500" fill="var(--h-mem)"')+b+T(0,86,16,`Google Chrome  ${doing.has('tabs')?26:12} GB`,'opacity=".8"')]}};
-const small={
-temp(w){const x=w*(live.temp-30)/75;return T(0,25,17,'Chip',dim)+T(w,26,30,Math.round(live.temp)+'°',end+' font-weight="500" fill="var(--h-temp)"')+`<path d="M0 48H${w}" stroke="var(--h-temp)" stroke-width="3" opacity=".25"/><path d="M0 48H${x}" stroke="var(--h-temp)" stroke-width="6"/><circle cx="${x}" cy="48" r="8" fill="var(--h-temp)"/>`},
-gpu:w=>T(0,25,17,'GPU',dim)+T(w,26,30,Math.round(live.gpu)+'%',end+' font-weight="500" fill="var(--h-gpu)"')+bar(0,43,w,10,live.gpu/100,'--h-gpu'),
-net:w=>`<g fill="var(--h-net)">${T(0,21,20,'↓','font-weight="600"')+T(w,21,22,speed(live.down),end+' font-weight="500"')+T(0,49,20,'↑','font-weight="600"')+T(w,49,22,speed(live.up),end+' font-weight="500"')}</g>`,
-bat:w=>T(0,25,17,'Battery',dim)+T(w,26,30,Math.round(live.bat)+'%',end+' font-weight="500" fill="var(--h-bat)"')+bar(0,43,w,10,live.bat/100,'--h-bat')};
-let moving=false;
-const hud=drop=>{let y=0,s='';const put=([h,g],k='')=>{s+=`<g data-g="${k}" transform="translate(0 ${y})">${g}</g>`;y+=h+28};
-for(const k of['clock','disk'])if(on[k])put(part[k](),k);
-if(drop&&on.disk&&START-free()>1)put(part.drop());
-for(const k of['cpu','mem'])if(on[k])put(part[k](),k);
-const q=['temp','gpu','net','bat'].filter(k=>on[k]);
-for(let i=0;i<q.length;i+=2){const two=q[i+1],w=two?149:322;put([56,`<g data-g="${q[i]}">${small[q[i]](w)}</g>`+(two?`<g data-g="${two}" transform="translate(173 0)">${small[two](149)}</g>`:'')])}
-return`<svg class="h" viewBox="0 0 322 ${Math.max(y-28,300)}">${s}</svg>`};
-
-/* Holding */
-const big=$('hud').firstElementChild;
-const drawHud=()=>{big.innerHTML=hud(true)};
-const hold=v=>{if(v===held)return;held=v;if(v)drawHud();void big.offsetWidth;root.classList.toggle('on',v)};
-const KEYS=/^(Key|Digit|Backquote|Intl)/;
-addEventListener('keydown',e=>{if(KEYS.test(e.code)&&!e.metaKey&&!e.ctrlKey){e.preventDefault();hold(true)}});
-addEventListener('keyup',e=>{if(KEYS.test(e.code))hold(false)});
-addEventListener('blur',()=>hold(false));document.addEventListener('visibilitychange',()=>hold(false));
-document.querySelectorAll('.key').forEach(k=>{
- k.onpointerdown=e=>{if(e.button)return;k.setPointerCapture(e.pointerId);hold(true)};
- k.onpointerup=k.onpointercancel=k.onlostpointercapture=()=>hold(false);
- k.oncontextmenu=e=>e.preventDefault();
- k.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)}};
- k.onkeyup=e=>{if(e.key===' '||e.key==='Enter')hold(false)};k.onblur=()=>hold(false)});
-$('hint').textContent=matchMedia('(hover:none)').matches?'Hold this to see the HUD':'Hold this, or any letter on your keyboard';
-new IntersectionObserver(es=>$('pocket').classList.toggle('off',es.at(-1).isIntersecting)).observe(document.querySelector('#top .key'));
-
-/* The page's own disk */
-const load=[['CPU','--h-cpu',()=>[Math.round(live.load*100)+'%',live.load]],['GPU','--h-gpu',()=>[Math.round(live.gpu)+'%',live.gpu/100]],['Temperature','--h-temp',()=>[Math.round(live.temp)+'°',(live.temp-30)/75]],['Memory','--h-mem',()=>[Math.round(live.mem)+' GB',live.mem/64]],['Battery','--h-bat',()=>[Math.round(live.bat)+'%',live.bat/100]],['Disk','--level',()=>[free().toFixed(1)+' GB',free()/100]]];
-$('load').innerHTML=load.map(([n,c])=>`<div style="--c:var(${c})"><span>${n}</span><div>${'<i></i>'.repeat(50)}</div><b></b></div>`).join('');
-const lanes=[...$('load').children].map(d=>[[...d.children[1].children],d.lastChild]);
-const bars=()=>load.forEach(([,,get],i)=>{const[t,f]=get();lanes[i][1].textContent=t;lanes[i][0].forEach((c,j)=>c.classList.toggle('f',j<Math.round(f*50)))});
-const says=[...$('say').children];
-let still;
-const inBar={cpu:true,mem:true,temp:true,disk:true};
-const read={disk:()=>[free().toFixed(1)+' GB',1-free()/TOTAL],cpu:()=>['CPU '+Math.round(live.load*100)+'%',live.load],mem:()=>['RAM '+Math.round(live.mem)+' GB',live.mem/64],temp:()=>[Math.round(live.temp)+'°',(live.temp-30)/75],gpu:()=>['GPU '+Math.round(live.gpu)+'%',live.gpu/100],net:()=>['↓ '+speed(live.down)+'  ↑ '+speed(live.up)],bat:()=>['BAT '+Math.round(live.bat)+'%',live.bat/100]};
-const bar2=()=>{$('stat').innerHTML=mods.filter(m=>inBar[m[0]]).map(([k,,c])=>{const[t,f]=read[k]();return`<span class="${k==='disk'?'lv':k==='mem'&&live.mem>53?'hot':''}" style="--c:${k==='disk'?'var(--level)':k==='mem'&&live.mem>53?'var(--h-warn)':`var(${c})`}">${f===undefined?'':`<i style="--f:${f}"></i>`}${t}</span>`}).join('');};
-const paint=()=>{const l=level(free());
- root.classList.toggle('low',l==='--h-warn');root.classList.toggle('out',l==='--h-crit');
- bar2();
- bars();
- if(held)drawHud()};
-/* On a phone the button would cover the text, so it shows only under the bars. */
-const scroll=()=>{const r=$('drain').getBoundingClientRect(),run=r.height-innerHeight,p=Math.min(1,Math.max(0,-r.top/run));$('pocket').classList.toggle('here',r.top<=1&&r.bottom>=innerHeight-1);
- const d=Math.min(1,Math.max(0,(p-.3)/.5));
- const inside=r.top<innerHeight*.3&&r.bottom>innerHeight*.9;
- const w=Math.min(1,Math.max(0,(p-.08)/.3))*Math.min(1,Math.max(.08,1-(p-.82)/.1));const s=p<.1?0:p<.45?1:p<.84?2:3;says.forEach((x,i)=>x.classList.toggle('f',i===s));
-
- if(w!==work||d!==drained){work=w;settle();moving=d>drained;drained=d;clearTimeout(still);still=setTimeout(()=>{moving=false;if(held)drawHud()},900);paint();list()}
- const fast=p>.55&&p<.8;if(fast)$('note').lastElementChild.innerHTML=`<b>The disk is filling fast</b>${free().toFixed(1)} GB left. At this rate it drops below 25 GB in about 20 minutes. Most of the space went to SpaceGame build.`;
- $('note').classList.toggle('f',inside&&fast);};
-const list=()=>{$('took').innerHTML=took.map(t=>`<div class="${t.done?'gone':''}"><span>${t.n}</span><span>${t.g.toFixed(1)} GB</span><i style="width:${t.done?0:t.g/took[0].g*100}%"></i></div>`).join('')};
-const rows=()=>{$('rows').innerHTML=took.map((t,i)=>t.s&&!t.done?`<label><input type="checkbox" id="c${i}" ${t.on===false?'':'checked'}><span>${t.s}</span><span>${t.g.toFixed(1)} GB</span><small>${t.w}</small></label>`:'').join('');total()};
-const total=()=>{const g=took.reduce((a,t,i)=>a+($('c'+i)?.checked?t.g:0),0),any=took.some(t=>t.s&&!t.done);$('clear').disabled=any&&!g;$('clear').textContent=any?(g?`Clear ${g.toFixed(1)} GB`:'Nothing selected'):'Fill the disk again';return g};
-$('rows').onchange=total;
-$('form').onsubmit=e=>{e.preventDefault();
- if(!took.some(t=>t.s&&!t.done)){took.forEach(t=>t.done=false);$('done').textContent='';rows();list();paint();return}
- const from=free(),g=total();if(!g)return;const pick=took.filter((t,i)=>$('c'+i)?.checked);
- pick.forEach(t=>t.done=true);rows();list();paint();$('done').textContent=`Cleared ${g.toFixed(1)} GB. ${free().toFixed(1)} GB free now.`;$('clear').focus({preventScroll:true})};
-
-/* Choosing readings */
-$('mods').innerHTML=mods.map(([k,n])=>`<div><span>${n}</span><label><input type="checkbox" checked data-k="${k}" aria-label="${n} in the HUD">HUD</label>${k==='clock'?'':`<label><input type="checkbox" ${inBar[k]?'checked':''} data-b="${k}" aria-label="${n} in the status bar">Status bar</label>`}</div>`).join('');
-const mini=()=>{$('mini').innerHTML=hud(false)};
-$('mods').onchange=e=>{const{k,b}=e.target.dataset;if(k)on[k]=e.target.checked;else inBar[b]=e.target.checked;bar2();mini();if(held)drawHud()};
-const jit=cores.map(()=>0),wob={mem:0,temp:0,gpu:0};
-const jobs={tabs:{cpu:.1,mem:14,gpu:4,temp:6},video:{cpu:.42,mem:3,gpu:26,temp:21},game:{cpu:.16,mem:5,gpu:52,temp:15}},doing=new Set,push={cpu:0,mem:0,gpu:0,temp:0};
-const settle=()=>{cores.forEach((_,i)=>cores[i]=Math.min(1,Math.max(.03,(i>11?.34:.12)+Math.min(.8,work*(i>11?.4:.72)+push.cpu)+jit[i]*(.3-.12*work))));live.load=cores.reduce((a,b)=>a+b)/16;live.mem=Math.min(61,37+20*work+push.mem+wob.mem);live.temp=Math.min(97,47+41*work+push.temp+wob.temp);live.gpu=Math.min(98,12+61*work+push.gpu+wob.gpu);live.bat=86-9*drained};
-$('loads').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.l,now=!doing.has(k);doing[now?'add':'delete'](k);b.setAttribute('aria-pressed',now)};
-/* Loads build up and fade over about a second. Returns whether anything moved. */
-const ease=()=>{let go=false;for(const k in push){const to=[...doing].reduce((a,j)=>a+jobs[j][k],0),d=to-push[k];if(d){go=true;push[k]=Math.abs(d)<.004?to:push[k]+d*.16}}if(go){settle();paint();if(held)drawHud()}};
-setInterval(ease,60);
-const near=(v,a,b,s)=>Math.min(b,Math.max(a,v+(Math.random()-.5)*s));
-const tick=()=>{jit.forEach((_,i)=>jit[i]=Math.random()-.5);wob.mem=near(wob.mem,-1,1,1);wob.temp=near(wob.temp,-2,2,2);wob.gpu=near(wob.gpu,-5,5,6);settle();live.down=near(live.down,60,2400,600);live.up=near(live.up,10,90,30);bars();
- bar2();if(held)drawHud();if(seen.size)mini()};
-const seen=new Set;const eye=new IntersectionObserver(es=>es.forEach(e=>seen[e.isIntersecting?'add':'delete'](e.target)));eye.observe($('mini'));
-tick();mini();rows();list();paint();scroll();
-/* The Mac in the opening. A lost file is asked for again; without WebGL the HUD stands there instead. */
-const getMac=(n=0)=>import('./mac.js'+(n?'?try='+n:'')).catch(e=>{if(n===3)throw e;return new Promise(r=>setTimeout(r,700*(n+1))).then(()=>getMac(n+1))});
-getMac().then(({makeMac})=>{
- const box=$('mac'),cv=box.firstElementChild,still=matchMedia('(prefers-reduced-motion:reduce)'),part=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
- const m=makeMac(cv,[{name:'CPU',color:0x2f9e5b,light:'#8dffb0',get:()=>[Math.round(live.load*100)+'%',live.load]},{name:'Memory',color:0x8a63d8,light:'#d9c8fd',get:()=>[Math.round(live.mem)+' GB',live.mem/64]},{name:'Chip',color:0xdc6a3c,light:'#ffb08e',get:()=>[Math.round(live.temp)+'°',(live.temp-30)/75]}],()=>({free:free(),total:TOTAL,cores,load:live.load,mem:live.mem,temp:live.temp,gpu:live.gpu,bat:live.bat,down:speed(live.down),pull:live.down/2400}));
- let seen=false,raf;const draw=ms=>{m.draw(still.matches?.5:ms/1000,{stress:still.matches?0:part(live.load,.3,.9),heat:part(live.temp,56,92),still:still.matches,doing:{tabs:doing.has('tabs'),video:doing.has('video'),game:doing.has('game')}})};
- const loop=ms=>{draw(ms);raf=seen&&!still.matches?requestAnimationFrame(loop):0};
- const light=()=>{m.theme(getComputedStyle(root).colorScheme==='dark'||(root.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches));draw(performance.now())};
- new ResizeObserver(()=>{m.size(cv.clientWidth,cv.clientHeight);draw(performance.now())}).observe(cv);
- new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting;if(seen&&!raf)raf=requestAnimationFrame(loop)}).observe(cv);
- matchMedia('(prefers-color-scheme:dark)').addEventListener('change',light);new MutationObserver(light).observe(root,{attributes:true,attributeFilter:['data-theme']});light();
- addEventListener('pointermove',e=>m.look(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
- if(still.matches)setInterval(()=>seen&&draw(0),1000);
-}).catch(e=>{console.warn('No 3D here',e);$('mac').className='flat';$('mac').innerHTML=hud(false)});
-addEventListener('scroll',scroll,{passive:true});addEventListener('resize',scroll);setInterval(tick,1000);
-}
-{const b=document.getElementById('copy'),c=b.previousElementSibling;let back;
-b.onclick=async()=>{try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Press ⌘C'}
-clearTimeout(back);back=setTimeout(()=>b.textContent='Copy',2000)}}
-</script><script src="visits.js"></script></body></html>
+<footer><div class="wrap"><a href="privacy.html">Privacy policy</a><a href="https://github.com/uditalias/HealthBar-app">GitHub</a><button type="button" data-visits>Counting visits</button><p>App names and icons belong to their owners, who are not connected to HealthBar and do not endorse it. The amounts on this page are examples, not measurements of these apps.</p></div></footer>
+<script src="site.js"></script><script src="visits.js"></script></body></html>

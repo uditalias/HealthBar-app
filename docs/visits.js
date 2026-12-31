@@ -41,5 +41,9 @@
 
   const said = read();
   if (said === 'yes') start();
-  else if (said !== 'no' && !navigator.globalPrivacyControl && document.getElementById('top')) ask();   // not over the policy itself
+  else if (said !== 'no' && !navigator.globalPrivacyControl && document.getElementById('top')) {   // not over the policy itself
+    // Asked after the opening, so that the question does not cover it.
+    const later = () => { if (scrollY > innerHeight * .5) { removeEventListener('scroll', later); ask(); } };
+    addEventListener('scroll', later, {passive: true}); later();
+  }
 })();
