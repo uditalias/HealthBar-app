@@ -10,13 +10,14 @@ Needs a Mac with macOS 15 or later, Apple silicon or Intel. The app is signed an
 
 <img src="images/hud.png" width="600" alt="The HealthBar HUD in dark and light, with free disk space, CPU, memory, chip temperature, GPU, network and battery">
 
-<img src="images/window.png" width="720" alt="The HealthBar window, with storage, CPU, memory, chip temperature, GPU, network and battery, and other Macs in the sidebar">
+<img src="images/window.png" width="720" alt="The HealthBar window, with storage, CPU and memory split by app, chip temperature, GPU, network and battery, and other Macs in the sidebar">
 
 ## What it does
 
 - A HUD while you hold a shortcut. It appears over full-screen apps, and clicks go through it.
 - The readings you pick in the menu bar. Memory turns orange when macOS runs short, and free disk space when it is below 50 GB.
 - A notification when the disk is low or filling fast.
+- CPU and memory split by app, with each app's icon and share.
 - A window with this Mac, your other Macs, what took disk space, and Settings. Closing it leaves the menu bar item running.
 - You choose the shortcut and the readings in Settings.
 
@@ -50,6 +51,6 @@ To see a Mac on your iPhone or on another Mac, turn on "Show on my iPhone and ot
 
 ## Privacy
 
-HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone and other Macs", which is off at first. Then the readings go, encrypted, to your own iPhone, your other Macs and your private iCloud. Once a day HealthBar asks GitHub whether there is a new version, and you can turn that off. See the [privacy policy](https://gethealthbar.app/privacy.html).
+HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone and other Macs", which is off at first. Then the readings, with the names of the apps that use the most, go encrypted to your own iPhone, your other Macs and your private iCloud. Once a day HealthBar asks GitHub whether there is a new version, and you can turn that off. See the [privacy policy](https://gethealthbar.app/privacy.html).
 
-The numbers and folder names in these pictures are partly made up.
+The numbers and folder names in these pictures are made up. App names and icons belong to their owners, who are not connected to HealthBar.
