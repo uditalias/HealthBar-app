@@ -6,7 +6,7 @@ A HUD for your Mac: CPU, memory, GPU, chip temperature, network, battery and dis
 
 **[Download HealthBar](https://github.com/uditalias/HealthBar-app/releases/latest)**
 
-Needs a Mac with Apple silicon and macOS 15 or later. The app is signed and notarized by Apple.
+Needs a Mac with macOS 15 or later, Apple silicon or Intel. The app is signed and notarized by Apple.
 
 <img src="images/hud.png" width="600" alt="The HealthBar HUD in dark and light, with free disk space, CPU, memory, chip temperature, GPU, network and battery">
 
