@@ -58,8 +58,10 @@ section{scroll-margin-top:0}
 #say{display:grid;min-height:4.8em}#say p{grid-area:1/1;opacity:0;font-size:19px}#say p.f{opacity:1}
 #note{position:fixed;z-index:7;top:50px;right:12px;width:min(350px,calc(100% - 24px));display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:16px;background:light-dark(#f7f7f8f2,#343437f2);box-shadow:0 0 0 .5px #0003,0 10px 34px #0003;font-size:13px;line-height:1.35;transform:translateX(calc(100% + 30px));visibility:hidden;transition:transform .3s ease-out,visibility 0s .3s}
 #note.f{transform:none;visibility:visible;transition-delay:0s}#note b{display:block;font-weight:600}#note svg{width:36px;flex:none}
+/* the window */
+.shot{margin-top:40px}.shot img{display:block;width:100%;height:auto;border-radius:clamp(8px,1.6vw,20px);box-shadow:0 0 0 1px var(--line),0 18px 50px -18px #0006}.shot .dk{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shot .dk{display:block}:root:not([data-theme=light]) .shot .lt{display:none}}:root[data-theme=dark] .shot .dk{display:block}:root[data-theme=dark] .shot .lt{display:none}
 /* what took it */
-#find,#pick,#phone,#facts,#get{padding-block:clamp(56px,10vh,104px)}
+#find,#pick,#phone,#window,#facts,#get{padding-block:clamp(56px,10vh,104px)}
 #find .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(36px,6vw,80px);margin-top:44px}
 .took{display:grid;gap:18px}.took div{display:grid;grid-template-columns:1fr auto;gap:6px 14px}.took span+span,label span+span{font-variant-numeric:tabular-nums}.took i{grid-column:1/-1;height:7px;border-radius:3.5px;background:var(--level);transition:width .4s}
 .took .gone{opacity:.5}.took .gone span+span{text-decoration:line-through}
@@ -95,7 +97,7 @@ ol{margin:4px 0 0;padding-left:1.3em;display:grid;gap:10px}
 @media(max-width:860px){#top{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:74px 40px;align-content:center}#loads{gap:8px}#loads button{padding:0 11px;font-size:14px}#bar{gap:12px}#bar b{font-size:0;gap:0}#stat{font-size:13px;gap:11px}#stat i{width:16px}#load>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}#load div div{grid-column:1/-1;grid-row:2;height:18px}#load b{font-size:19px}#find .two,#pick .wrap,#phone .wrap,#get .wrap,#facts dl div{grid-template-columns:minmax(0,1fr)}#bar a{display:none}#mini{justify-content:center}.phone{max-width:270px;margin-inline:auto}#mods>div{gap:12px}#get .wrap{padding-bottom:50px}#hud div{inset:46px 18px 20px}}
 footer{display:flex;flex-wrap:wrap;gap:4px 26px;padding-block:14px 26px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer a,footer button{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}footer :hover{text-decoration:underline}footer :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .asks #pocket{opacity:0;visibility:hidden}@media(max-width:480px){#ask{width:calc(100% - 32px)!important}}
-@media(max-width:860px){#stage{padding-bottom:88px}#find,#pick,#phone,#facts,#get{padding-block:52px}#get .wrap{padding-bottom:20px}#rows label{padding-block:11px}#mods label,#mods>div{min-height:46px}.lead a,.need a,#phone li a,#facts a{padding-block:12px}.lead a{white-space:nowrap}}
+@media(max-width:860px){#stage{padding-bottom:88px}#find,#pick,#phone,#window,#facts,#get{padding-block:52px}#get .wrap{padding-bottom:20px}#rows label{padding-block:11px}#mods label,#mods>div{min-height:46px}.lead a,.need a,#phone li a,#facts a{padding-block:12px}.lead a{white-space:nowrap}}
 @media(max-width:480px){.get2 .go{flex:1 1 auto}#top{padding-top:66px}.hold{margin-top:26px}#loads{flex-wrap:nowrap}#loads button{flex:1 1 auto;padding:0 6px}#mods{padding-inline:14px}}
 /* Apple's badge keeps its proportions, so in a narrow column the Mac button gives way to it */
 #top>div:first-child{container-type:inline-size}
@@ -131,12 +133,15 @@ footer{display:flex;flex-wrap:wrap;gap:4px 26px;padding-block:14px 26px;border-t
 <dl><div><dt>Live</dt><dd>On the same network, the readings move every second. Away from home, the latest ones come through your own iCloud.</dd></div>
 <div><dt>Widgets</dt><dd>Free disk space and other readings on the Home Screen and the Lock Screen.</dd></div>
 <div><dt>Disk alerts</dt><dd>A notification when a Mac is low on space or filling fast.</dd></div></dl>
-<ol><li><a href="#get">Install HealthBar on your Mac.</a></li><li>In its Settings, turn on “Show on my iPhone”.</li><li>Open HealthBar on your iPhone. Your Mac appears by itself.</li></ol>
+<ol><li><a href="#get">Install HealthBar on your Mac.</a></li><li>In its Settings, turn on “Show on my iPhone and other Macs”.</li><li>Open HealthBar on your iPhone. Your Mac appears by itself.</li></ol>
 <p class="need">Use the same Apple Account on both, with iCloud Keychain on.</p>
 <!-- When the app is in the App Store, replace this line with the badge:
 <a class="store" href="https://apps.apple.com/app/id6854005758"><img src="img/app-store.svg" width="162" height="54" alt="Download on the App Store"></a> -->
 <p class="soon">Coming soon to the App Store.</p></div>
 <div class="phone"><img class="lt" src="img/iphone-light.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"><img class="dk" src="img/iphone-dark.webp" width="640" height="1391" loading="lazy" alt="HealthBar on an iPhone: 212 GB free on a MacBook Pro, with CPU, memory, chip temperature, GPU, network and battery below"></div></div></section>
+
+<section id="window"><div class="wrap"><h2>All your Macs in one window</h2><p class="lead">Open HealthBar to see this Mac, the last day of CPU load, and your other Macs. Settings are there too. When you close the window, the menu bar item stays.</p>
+<div class="shot"><img class="lt" src="img/window-light.webp" width="1720" height="1286" loading="lazy" alt="The HealthBar window on a MacBook Pro, with storage, CPU, memory and more, and a Mac mini and a MacBook Air in the sidebar"><img class="dk" src="img/window-dark.webp" width="1720" height="1286" loading="lazy" alt="The HealthBar window on a MacBook Pro, with storage, CPU, memory and more, and a Mac mini and a MacBook Air in the sidebar"></div></div></section>
 
 <section id="drain" aria-label="The readings change as you scroll"><div id="stage">
 <div class="wrap"><div id="say"><p>Nothing much is running. Scroll to start a build.</p><p>CPU and GPU go up, and the chip gets warmer.</p><p>Memory fills up. In the menu bar it turns orange when macOS runs short.</p><p>The build is done and the Mac calms down. The disk has 34 GB less.</p></div></div>
@@ -153,7 +158,7 @@ footer{display:flex;flex-wrap:wrap;gap:4px 26px;padding-block:14px 26px;border-t
 <section id="facts"><div class="wrap"><h2>Details</h2><dl>
 <div><dt>Mouse</dt><dd>Clicks go through the HUD. It also shows over full-screen apps.</dd></div>
 <div><dt>CPU use</dt><dd>Under 1% of one core in the background, about 4% while the HUD is open.</dd></div>
-<div><dt>Privacy</dt><dd>The apps have no account and no analytics. Readings leave your Mac only if you turn on sharing with your iPhone. <a href="privacy.html">Privacy policy</a></dd></div>
+<div><dt>Privacy</dt><dd>The apps have no account and no analytics. Readings leave your Mac only if you turn on sharing with your iPhone and other Macs. <a href="privacy.html">Privacy policy</a></dd></div>
 <div><dt>Deleting</dt><dd>Only the folders you tick, after you confirm. They don’t go to the Trash.</dd></div>
 </dl></div></section>
 
