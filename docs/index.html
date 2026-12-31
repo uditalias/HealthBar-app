@@ -4,9 +4,9 @@
 <meta name="claude:search" content="Landing page for HealthBar, a Mac system monitor. A 3D Mac stands like a game character with CPU, memory and temperature health bars over its head, and buttons load it with tabs, a video export or a game, which open as windows on its screen. Holding a key brings up a tilted HUD, and scrolling runs a build that moves all the readings.">
 <meta name="description" content="A HUD for your Mac: CPU, memory, GPU, temperature, network, battery and disk, over any app.">
 <link rel="canonical" href="https://gethealthbar.app/">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400;500;600&display=swap">
+<link rel="preload" href="lib/sofia-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Sofia Sans Condensed";font-weight:400 600;font-display:swap;src:url(lib/sofia-sans-condensed.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light dark;
 --field:light-dark(#fff,#1c1c1e);--deep:light-dark(#e7e7ea,#38383b);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#66666c,#a4a4ab);--line:light-dark(#dcdce0,#3a3a3d);--accent:light-dark(#6a559c,#8f7bc4);
 --h-ink:light-dark(#0b2536,#f2fcff);--h-disk:light-dark(#006c93,#7be6ff);--h-warn:light-dark(#a85000,#ffb84d);--h-crit:light-dark(#c8281c,#ff6b5e);
