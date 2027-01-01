@@ -4,7 +4,7 @@
 
 A HUD for your Mac: CPU, memory, GPU, chip temperature, network, battery and disk. It shows over any app while you hold a shortcut, and the readings you pick stay in the menu bar.
 
-**[Download HealthBar](https://github.com/uditalias/HealthBar-app/releases/latest)**
+**[Download HealthBar](https://github.com/gethealthbar/HealthBar-app/releases/latest)**
 
 Needs a Mac with macOS 15 or later, Apple silicon or Intel. The app is signed and notarized by Apple.
 
@@ -36,7 +36,7 @@ When free space drops, HealthBar works out what took it. It also lists folders t
 Or with [Homebrew](https://brew.sh):
 
 ```
-brew install --cask uditalias/tap/healthbar
+brew install --cask gethealthbar/tap/healthbar
 ```
 
 HealthBar keeps itself up to date. You can turn that off in Settings, or run `brew upgrade --cask healthbar` yourself.
