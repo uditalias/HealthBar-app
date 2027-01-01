@@ -97,7 +97,7 @@ const push=(b,px,py,nx,ny,d,o)=>{ /* moves b (and o, if any) apart by d along n,
  const tx=-ny,ty=nx;let v=(b.x-b.px-(b.r-b.pr)*ry)*tx+(b.y-b.py+(b.r-b.pr)*rx)*ty;if(o)v-=(o.x-o.px-(o.r-o.pr)*oy)*tx+(o.y-o.py+(o.r-o.pr)*ox)*ty;
  const g=rx*ty-ry*tx;let q=m+g*g*I,h;if(o){h=ox*ty-oy*tx;q+=M+h*h*J}
  let f=v/q;const top=grip*l;f=Math.max(-top,Math.min(top,f));b.x-=tx*f*m;b.y-=ty*f*m;b.r-=g*f*I;if(o){o.x+=tx*f*M;o.y+=ty*f*M;o.r+=h*f*J}};
-const DT=1/360;let age=0,gx=0,gy=1,lean=0,grip=.45,free=false; /* which way is down: straight down, until a phone is turned. Then the heap is free: it can fall to any side, and the top holds it too. */
+const DT=1/360;let age=0,gx=0,gy=1,lean=0,grip=.45,free=false;const soft=!still.matches&&matchMedia('(pointer:coarse)').matches; /* which way is down: straight down, until a phone is turned. Then the heap is free: it can fall to any side, and the top holds it too. */
 const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;if(!b.in&&b.y>b.s*.75&&b.y<H-b.s*.75)b.in=true;if(b.in){b.vx+=gx*2600*DT;b.vy+=gy*2600*DT}else b.vy+=(b.y<H/2?2600:-2600)*DT; /* one that is not in yet falls in, whichever way is down */
   b.vr-=Math.sin(b.r+lean)*70*DT; /* icons lean back towards upright */
   if(mid)b.vx-=(b.x/W-.5)*mid*DT; /* on a large screen nothing stands at the sides, so the heap gathers in the middle */
@@ -111,16 +111,35 @@ const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;if(!b.in&&b.y>b.s*.75&
  age=grab||heap.some(b=>Math.abs(b.to-b.s)>.5)?0:age+DT;const slow=(10+12*Math.max(0,age))**2;
  for(const b of heap){const vx=(b.x-b.px)/DT,vy=(b.y-b.py)/DT,vr=(b.r-b.pr)/DT,e=vx*vx+vy*vy+vr*vr*b.s*b.s/6,E=age<0?b.E*1.1+3600:b.E,f=(e>E?Math.sqrt(E/e):1)*(e<900?.97:free&&e<8100?.99:.9985);b.vx=vx*f;b.vy=vy*f;b.vr=vr*f;
   b.idle=age>0&&e<slow?b.idle+1:0;if(b.idle>90){b.x=b.px;b.y=b.py;b.r=b.pr;b.vx=b.vy=b.vr=0}}};
+/* A heap that is free to fall to any side needs to come to rest many times, in any shape, so its contacts are solved as speeds and not as shoves: icons that touch stop against each other, and setting overlaps right gives no speed. What the last round found is the start for the next, which is what keeps a pile still. */
+let touch=new Map,rest=0,calm=0;const wake2=()=>{rest=calm=0};
+const flow=()=>{const h=1/120,grow=heap.some(b=>Math.abs(b.to-b.s)>.5);if(grow||grab)wake2();if(rest>24)return;calm+=h;
+ for(const b of heap){b.s+=(b.to-b.s)*.036;if(!b.in&&b.y>b.s*.75&&b.y<H-b.s*.75)b.in=true;if(b.in){b.vx+=gx*2600*h;b.vy+=gy*2600*h}else b.vy+=(b.y<H/2?2600:-2600)*h;b.vr-=Math.sin(b.r+lean)*30*h;
+  const k=1-0.5*h;b.vx*=k;b.vy*=k;b.vr*=1-3*h;b.m=1/(b.s*b.s);b.I=6*b.m/(b.s*b.s);if(b===grab){b.vx=(mx-b.x)*14;b.vy=(my-b.y)*14;b.vr*=.9;b.m=b.I=0}
+  const c=Math.cos(b.r),s=Math.sin(b.r);b.cx??=[];b.cy??=[];for(let j=0;j<5;j++){b.cx[j]=b.x+(OX[j]*c-OY[j]*s)*b.s;b.cy[j]=b.y+(OX[j]*s+OY[j]*c)*b.s}}
+ const C=[],now=new Map,add=(b,o,px,py,nx,ny,d,key)=>{const t={b,o,nx,ny,d,rx:px-b.x,ry:py-b.y,ox:0,oy:0,n:0,t:0};if(o){t.ox=px-o.x;t.oy=py-o.y}
+  const c=t.rx*ny-t.ry*nx,g=t.rx*nx+t.ry*ny,e=t.ox*ny-t.oy*nx,f=t.ox*nx+t.oy*ny,M=o?o.m:0,J=o?o.I:0;t.wn=b.m+c*c*b.I+M+e*e*J;t.wt=b.m+g*g*b.I+M+f*f*J;if(!t.wn)return;
+  const was=touch.get(key);if(was){t.n=was.n;t.t=was.t}now.set(key,t);C.push(t);hit(t,t.n,t.t)};
+ const hit=(t,n,f)=>{const{b,o}=t,X=t.nx*n-t.ny*f,Y=t.ny*n+t.nx*f;b.vx-=X*b.m;b.vy-=Y*b.m;b.vr-=(t.rx*Y-t.ry*X)*b.I;if(o){o.vx+=X*o.m;o.vy+=Y*o.m;o.vr+=(t.ox*Y-t.oy*X)*o.I}};
+ for(let i=0;i<heap.length;i++){const b=heap[i];for(let k=i+1;k<heap.length;k++){const o=heap[k],D=(b.s+o.s)*.71+2,X=o.x-b.x,Y=o.y-b.y;if(X*X+Y*Y>D*D)continue;
+   for(let p=0;p<5;p++)for(let q=0;q<5;q++){const dx=o.cx[q]-b.cx[p],dy=o.cy[q]-b.cy[p],r=R[p]*b.s+R[q]*o.s,d2=dx*dx+dy*dy;if(d2>=(r+1)*(r+1)||!d2)continue;const l=Math.sqrt(d2),nx=dx/l,ny=dy/l,w=R[p]*b.s-(r-l)/2;add(b,o,b.cx[p]+nx*w,b.cy[p]+ny*w,nx,ny,r-l,(b.i*99+o.i)*25+p*5+q)}}
+  for(let p=0;p<4;p++){const r=R[p]*b.s,x=b.cx[p],y=b.cy[p],w=-(b.i*16+p*4)-1;if(y+r>H-1&&(b.in||b.y<H))add(b,0,x,y+r,0,1,y+r-H,w);if(b.in&&y-r<1)add(b,0,x,y-r,0,-1,r-y,w-1);if(x-r<1)add(b,0,x-r,y,-1,0,r-x,w-2);if(x+r>W-1)add(b,0,x+r,y,1,0,x+r-W,w-3)}}
+ touch=now;
+ for(let k=0;k<14;k++)for(const t of C){const{b,o}=t;let vx=b.vx-b.vr*t.ry,vy=b.vy+b.vr*t.rx;if(o){vx-=o.vx-o.vr*t.oy;vy-=o.vy+o.vr*t.ox}
+  let f=t.t+(vy*t.nx-vx*t.ny)/t.wt;const top=0.06*t.n;f=Math.max(-top,Math.min(top,f));const n=Math.max(0,t.n+(vx*t.nx+vy*t.ny+Math.min(0,t.d)/h)/t.wn);hit(t,n-t.n,f-t.t);t.n=n;t.t=f}
+ let most=0;for(const b of heap){most=Math.max(most,Math.hypot(b.vx,b.vy),Math.abs(b.vr)*b.s*.5);b.x+=b.vx*h;b.y+=b.vy*h;b.r+=b.vr*h}
+ for(const t of C){const l=Math.min(2,(t.d-.5)*.15);if(l<=0)continue;const{b,o}=t,w=l/(b.m+(o?o.m:0)||1);b.x-=t.nx*w*b.m;b.y-=t.ny*w*b.m;if(o){o.x+=t.nx*w*o.m;o.y+=t.ny*w*o.m}}
+ rest=most<4+3*Math.max(0,calm-1)?rest+1:0;if(rest>24)for(const b of heap)b.vx=b.vy=b.vr=0};
 const label=()=>{const k=modes[mode].k,top=heap.reduce((a,b)=>b.a[k]>a.a[k]?b:a),b=over||top;
  tag.classList.toggle('other',b!==top);tag.children[1].textContent=b.a[1];tag.b=b};
 const draw=()=>{for(const b of heap){const z=b.s/412,c=Math.cos(b.r)*z,s=Math.sin(b.r)*z;b.e.style.transform=`matrix(${c},${s},${-s},${c},${b.x-(c-s)*256},${b.y-(s+c)*256})`}
  const b=tag.b,w=tag.offsetWidth;tag.style.transform=`translate(${Math.max(8,Math.min(W-w-8,b.x-w/2))}px,${Math.max(free?8:-1e4,b.y-b.s*(b.s>110?.36:.5)-(b.s>110?22:52))}px)`;tag.classList.toggle('on',b.y>0)};
 let last=0,owed=0;
-const loop=now=>{raf=0;owed=Math.min(1/30,owed+(now-last)/1000);last=now;while(owed>DT){step();owed-=DT}draw();
+const loop=now=>{raf=0;owed=Math.min(1/30,owed+(now-last)/1000);last=now;if(soft)while(owed>1/120){flow();owed-=1/120}else while(owed>DT){step();owed-=DT}draw();
  /* At rest once nothing has moved half a pixel in half a second. Then no more frames are drawn. */
  if(++quiet>=30){quiet=0;let far=grab?9:0;for(const b of heap){far=Math.max(far,Math.abs(b.x-(b.ox??1e4)),Math.abs(b.y-b.oy),Math.abs(b.r-b.or)*b.s,Math.abs(b.to-b.s));b.ox=b.x;b.oy=b.y;b.or=b.r}if(far<.5)return}
  if(seen)raf=requestAnimationFrame(loop)};
-const wake=()=>{quiet=age=0;for(const b of heap){b.ox=1e4;b.idle=0}if(still.matches){for(let i=0;i<2600;i++)step();draw()}else if(!raf&&seen)raf=requestAnimationFrame(loop)};
+const wake=()=>{quiet=age=0;wake2();for(const b of heap){b.ox=1e4;b.idle=0}if(still.matches){for(let i=0;i<2600;i++)step();draw()}else if(!raf&&seen)raf=requestAnimationFrame(loop)};
 const show=m=>{mode=m;const o=modes[m],t=sum(o.k);hero.style.setProperty('--m',o.c);$('big').innerHTML=o.big(t);
  [...$('share').children].forEach((e,i)=>{const v=apps[i][o.k];e.style.width=v/(o.of||t)*100+'%';e.style.order=-Math.round(v*100);e.className=v?'':'none'});
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));over=null;if(W){target();cast();label();wake()}};
@@ -153,8 +172,8 @@ if(!still.matches&&matchMedia('(pointer:coarse)').matches&&'DeviceOrientationEve
   /* On a table no side is down, so the last one stays. */
   if(l>.25){fx+=(X/l-fx)*.3;fy+=(Y/l-fy)*.3}
   /* A hand is never still. Small shakes are left out, and a real turn is followed until it ends. */
-  const far=Math.hypot(fx-gx,fy-gy);if(far>.16&&!turning){turning=true;hint.textContent='';if(seen)wake()}
-  if(turning){gx=fx;gy=fy;lean=Math.atan2(gx,gy);loosen();quiet=0;age=-2;for(const b of heap)b.idle=0; /* nothing holds its place until the slide is over */
+  const far=Math.hypot(fx-gx,fy-gy);if(far>0.25&&!turning){turning=true;hint.textContent='';if(seen)wake()}
+  if(turning){gx=fx;gy=fy;lean=Math.atan2(gx,gy);loosen();quiet=0;wake2(); /* nothing holds its place until the slide is over */
    if(Math.hypot(X/l-fx,Y/l-fy)<.05)turning=false}};
  const listen=()=>{removeEventListener('deviceorientation',turn);addEventListener('deviceorientation',turn)};listen();
  if(ask){hint.textContent='Drag an icon, or tap one and turn your phone.'; /* other browsers may have this too, and give the readings without it */
