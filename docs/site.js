@@ -88,7 +88,7 @@ const target=()=>{const k=modes[mode].k,phone=W<700,room=W*H*(phone?.155:W<1001?
 const cast=()=>{const k=modes[mode].k,was=heap;heap=all.filter(b=>b.a[k]);age=0;
  for(const b of was)if(!b.a[k])b.e.hidden=true;
  const o=heap.filter(b=>!was.includes(b)).sort((a,b)=>b.to-a.to);let y=-60;
- o.forEach((b,i)=>{b.e.src||=`img/apps/${b.a[0]}.webp`;b.e.hidden=false;b.s=b.to;const f=[.72,.3,.5,.12,.88,.4,.6,.2,.8,.05,.95,.5,.33,.66,.15,.85,.45][i%17];b.x=Math.min(W-b.s*.6,Math.max(b.s*.6,f*W));b.y=y-b.s*.5;y-=b.s*(i%2?.62:.3);b.r=((i*37)%50-25)/60;b.vx=b.vy=b.vr=b.idle=0})};
+ o.forEach((b,i)=>{b.e.src||=`img/apps/${b.a[0]}.webp`;b.e.hidden=false;b.s=b.to;const f=[.72,.3,.5,.12,.88,.4,.6,.2,.8,.05,.95,.5,.33,.66,.15,.85,.45][i%17];b.x=Math.min(W-b.s*.6,Math.max(b.s*.6,f*W));b.y=y-b.s*.5;y-=b.s*(i%2?.62:.3);b.r=((i*37)%50-25)/60;b.vx=b.vy=b.vr=b.idle=0;b.in=false;if(free&&gy<0)b.y=H-b.y})};
 const push=(b,px,py,nx,ny,d,o)=>{ /* moves b (and o, if any) apart by d along n, which points away from b */
  const rx=px-b.x,ry=py-b.y,m=1/(b.s*b.s),I=6*m/(b.s*b.s),c=rx*ny-ry*nx;let w=m+c*c*I,ox,oy,M,J,e;
  if(o){ox=px-o.x;oy=py-o.y;M=1/(o.s*o.s);J=6*M/(o.s*o.s);e=ox*ny-oy*nx;w+=M+e*e*J}
@@ -97,23 +97,24 @@ const push=(b,px,py,nx,ny,d,o)=>{ /* moves b (and o, if any) apart by d along n,
  const tx=-ny,ty=nx;let v=(b.x-b.px-(b.r-b.pr)*ry)*tx+(b.y-b.py+(b.r-b.pr)*rx)*ty;if(o)v-=(o.x-o.px-(o.r-o.pr)*oy)*tx+(o.y-o.py+(o.r-o.pr)*ox)*ty;
  const g=rx*ty-ry*tx;let q=m+g*g*I,h;if(o){h=ox*ty-oy*tx;q+=M+h*h*J}
  let f=v/q;const top=grip*l;f=Math.max(-top,Math.min(top,f));b.x-=tx*f*m;b.y-=ty*f*m;b.r-=g*f*I;if(o){o.x+=tx*f*M;o.y+=ty*f*M;o.r+=h*f*J}};
-const DT=1/360;let age=0,gx=0,gy=1,lean=0,grip=.45; /* which way is down: straight down, until a phone is tilted */
-const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;b.vx+=gx*2600*DT;b.vy+=gy*2600*DT;b.vr-=Math.sin(b.r+lean)*70*DT; /* icons lean back towards upright */
+const DT=1/360;let age=0,gx=0,gy=1,lean=0,grip=.45,free=false; /* which way is down: straight down, until a phone is turned. Then the heap is free: it can fall to any side, and the top holds it too. */
+const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;if(!b.in&&b.y>b.s*.75&&b.y<H-b.s*.75)b.in=true;if(b.in){b.vx+=gx*2600*DT;b.vy+=gy*2600*DT}else b.vy+=(b.y<H/2?2600:-2600)*DT; /* one that is not in yet falls in, whichever way is down */
+  b.vr-=Math.sin(b.r+lean)*70*DT; /* icons lean back towards upright */
   if(mid)b.vx-=(b.x/W-.5)*mid*DT; /* on a large screen nothing stands at the sides, so the heap gathers in the middle */
   if(b===grab){b.vx=(mx-b.x)*14;b.vy=(my-b.y)*14;b.vr*=.96}
   b.E=b.vx*b.vx+b.vy*b.vy+b.vr*b.vr*b.s*b.s/6;b.px=b.x;b.py=b.y;b.pr=b.r;b.x+=b.vx*DT;b.y+=b.vy*DT;b.r+=b.vr*DT}
  for(let i=0;i<heap.length;i++){const b=heap[i],c=Math.cos(b.r),s=Math.sin(b.r);b.cx??=[];b.cy??=[];for(let j=0;j<5;j++){b.cx[j]=b.x+(OX[j]*c-OY[j]*s)*b.s;b.cy[j]=b.y+(OX[j]*s+OY[j]*c)*b.s}}
  for(let i=0;i<heap.length;i++){const b=heap[i];for(let k=i+1;k<heap.length;k++){const o=heap[k],D=(b.s+o.s)*.71,X=o.x-b.x,Y=o.y-b.y;if(X*X+Y*Y>D*D)continue;
    for(let p=0;p<5;p++)for(let q=0;q<5;q++){const dx=o.cx[q]-b.cx[p],dy=o.cy[q]-b.cy[p],r=R[p]*b.s+R[q]*o.s,d2=dx*dx+dy*dy;if(d2>=r*r||!d2)continue;const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,t=R[p]*b.s-(r-d)/2;push(b,b.cx[p]+nx*t,b.cy[p]+ny*t,nx,ny,r-d,o)}}
-  for(let p=0;p<4;p++){const r=R[p]*b.s,x=b.cx[p],y=b.cy[p];if(y+r>H)push(b,x,y+r,0,1,y+r-H);if(x-r<0)push(b,x-r,y,-1,0,r-x);if(x+r>W)push(b,x+r,y,1,0,x+r-W)}}
- /* Being pushed apart moves an icon but never gives it more energy than it had, or small ones would be thrown out. An icon that has been slow for a while stays where it is, and what counts as slow grows with time, so the heap comes to rest. */
- age=grab||heap.some(b=>Math.abs(b.to-b.s)>.5)?0:age+DT;const slow=(10+12*age)**2;
- for(const b of heap){const vx=(b.x-b.px)/DT,vy=(b.y-b.py)/DT,vr=(b.r-b.pr)/DT,e=vx*vx+vy*vy+vr*vr*b.s*b.s/6,f=(e>b.E?Math.sqrt(b.E/e):1)*(e<900?.97:.9985);b.vx=vx*f;b.vy=vy*f;b.vr=vr*f;
-  b.idle=age&&e<slow?b.idle+1:0;if(b.idle>90){b.x=b.px;b.y=b.py;b.r=b.pr;b.vx=b.vy=b.vr=0}}};
+  for(let p=0;p<4;p++){const r=R[p]*b.s,x=b.cx[p],y=b.cy[p];if(y+r>H&&(b.in||b.y<H))push(b,x,y+r,0,1,y+r-H);if(free&&b.in&&y-r<0)push(b,x,y-r,0,-1,r-y);if(x-r<0)push(b,x-r,y,-1,0,r-x);if(x+r>W)push(b,x+r,y,1,0,x+r-W)}}
+ /* Being pushed apart moves an icon but never gives it more energy than it had, or small ones would be thrown out. Only while the heap slides after a turn do they carry each other along. An icon that has been slow for a while stays where it is, and what counts as slow grows with time, so the heap comes to rest. */
+ age=grab||heap.some(b=>Math.abs(b.to-b.s)>.5)?0:age+DT;const slow=(10+12*Math.max(0,age))**2;
+ for(const b of heap){const vx=(b.x-b.px)/DT,vy=(b.y-b.py)/DT,vr=(b.r-b.pr)/DT,e=vx*vx+vy*vy+vr*vr*b.s*b.s/6,E=age<0?b.E*1.1+3600:b.E,f=(e>E?Math.sqrt(E/e):1)*(e<900?.97:free&&e<8100?.99:.9985);b.vx=vx*f;b.vy=vy*f;b.vr=vr*f;
+  b.idle=age>0&&e<slow?b.idle+1:0;if(b.idle>90){b.x=b.px;b.y=b.py;b.r=b.pr;b.vx=b.vy=b.vr=0}}};
 const label=()=>{const k=modes[mode].k,top=heap.reduce((a,b)=>b.a[k]>a.a[k]?b:a),b=over||top;
  tag.classList.toggle('other',b!==top);tag.children[1].textContent=b.a[1];tag.b=b};
 const draw=()=>{for(const b of heap){const z=b.s/412,c=Math.cos(b.r)*z,s=Math.sin(b.r)*z;b.e.style.transform=`matrix(${c},${s},${-s},${c},${b.x-(c-s)*256},${b.y-(s+c)*256})`}
- const b=tag.b,w=tag.offsetWidth;tag.style.transform=`translate(${Math.max(8,Math.min(W-w-8,b.x-w/2))}px,${b.y-b.s*(b.s>110?.36:.5)-(b.s>110?22:52)}px)`;tag.classList.toggle('on',b.y>0)};
+ const b=tag.b,w=tag.offsetWidth;tag.style.transform=`translate(${Math.max(8,Math.min(W-w-8,b.x-w/2))}px,${Math.max(free?8:-1e4,b.y-b.s*(b.s>110?.36:.5)-(b.s>110?22:52))}px)`;tag.classList.toggle('on',b.y>0)};
 let last=0,owed=0;
 const loop=now=>{raf=0;owed=Math.min(1/30,owed+(now-last)/1000);last=now;while(owed>DT){step();owed-=DT}draw();
  /* At rest once nothing has moved half a pixel in half a second. Then no more frames are drawn. */
@@ -133,7 +134,7 @@ all.forEach(b=>{b.e.onpointerenter=e=>{if(!grab&&e.pointerType!=='touch'){over=b
 show('mem');
 
 /* A finger on the heap. A quick move up or down scrolls the page, as anywhere else. A short hold, or a move to the side, picks the icon up, and from then on the page stays where it is. A tap makes it jump. */
-let under=null,from=null,wait,named,firm;const loosen=()=>{grip=.06;clearTimeout(firm);firm=setTimeout(()=>{grip=.45},1600)}; /* the icons slip past each other for a moment, then hold again */
+let under=null,from=null,wait,named,firm;const loosen=()=>{grip=free?.03:.06;clearTimeout(firm);firm=setTimeout(()=>{grip=.45},free?2500:1600)}; /* the icons slip past each other for a moment, then hold again */
 const near1=()=>{let best=null,d=1;for(const b of heap){const c=Math.cos(b.r),s=Math.sin(b.r),x=mx-b.x,y=my-b.y,q=Math.max(Math.abs(x*c+y*s),Math.abs(y*c-x*s))/(b.s*.5+4);if(q<d){d=q;best=b}}return best};
 const pick=()=>{clearTimeout(wait);grab=under;grab.e.style.zIndex=1;wake()},drop=()=>{clearTimeout(wait);if(grab)grab.e.style.zIndex='';grab=under=null;clearTimeout(named);named=setTimeout(()=>{over=null;label();draw()},1600)};
 box.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;at(e);under=near1();if(!under)return;from=[e.clientX,e.clientY];clearTimeout(named);over=under;label();draw();wait=setTimeout(pick,140)});
@@ -142,18 +143,21 @@ box.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!e.isPrimary||!
 box.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&under)drop()});
 box.addEventListener('touchmove',e=>{if(grab)e.preventDefault()},{passive:false});
 
-/* On a phone the heap falls the way the phone is held. The readings are used here and go nowhere. An iPhone asks before it gives them, and only after a tap, so it asks when an icon is tapped. Anyone who says no keeps the heap as it is. */
+/* On a phone the heap falls to the side that is down, however the phone is held. The readings are used here and go nowhere. An iPhone asks before it gives them, and only after a tap, so it asks when an icon is tapped. Anyone who says no keeps the heap as it is. */
 if(!still.matches&&matchMedia('(pointer:coarse)').matches&&'DeviceOrientationEvent' in window){
- const hint=$('tilt'),ask=DeviceOrientationEvent.requestPermission,rad=Math.PI/180;let at=0,told=false;
+ const hint=$('tilt'),ask=DeviceOrientationEvent.requestPermission,rad=Math.PI/180;let fx=0,fy=1,told=false,turning=false;
  const turn=e=>{if(e.beta===null||e.gamma===null)return;
   /* Down, on the phone's own axes, and then on the screen's. */
-  const x=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad),y=Math.sin(e.beta*rad),a=(screen.orientation?.angle||0)*rad,side=x*Math.cos(a)-y*Math.sin(a);
-  /* A small tilt is enough, and the heap never falls up. */
-  const want=Math.max(-.95,Math.min(.95,side*2.4));gx+=(want-gx)*.25;gy=1-.4*Math.abs(gx);lean=Math.atan2(gx,gy);
-  if(!told){told=true;hint.textContent='Tilt your phone.'}
-  if(Math.abs(gx-at)>.03){at=gx;loosen();if(Math.abs(gx)>.5)hint.textContent='';if(seen)wake()}};
+  const x=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad),y=Math.sin(e.beta*rad),a=(screen.orientation?.angle||0)*rad,X=(x*Math.cos(a)-y*Math.sin(a))*2.2,Y=x*Math.sin(a)+y*Math.cos(a),l=Math.hypot(X,Y);
+  if(!told){told=free=true;hint.textContent='Turn your phone.'}
+  /* On a table no side is down, so the last one stays. */
+  if(l>.25){fx+=(X/l-fx)*.3;fy+=(Y/l-fy)*.3}
+  /* A hand is never still. Small shakes are left out, and a real turn is followed until it ends. */
+  const far=Math.hypot(fx-gx,fy-gy);if(far>.16&&!turning){turning=true;hint.textContent='';if(seen)wake()}
+  if(turning){gx=fx;gy=fy;lean=Math.atan2(gx,gy);loosen();quiet=0;age=-2;for(const b of heap)b.idle=0; /* nothing holds its place until the slide is over */
+   if(Math.hypot(X/l-fx,Y/l-fy)<.05)turning=false}};
  const listen=()=>{removeEventListener('deviceorientation',turn);addEventListener('deviceorientation',turn)};listen();
- if(ask){hint.textContent='Drag an icon, or tap one and tilt your phone.'; /* other browsers may have this too, and give the readings without it */
+ if(ask){hint.textContent='Drag an icon, or tap one and turn your phone.'; /* other browsers may have this too, and give the readings without it */
   const tap=async()=>{if(!near1())return;box.removeEventListener('click',tap);if(told)return;let ok='denied';try{ok=await ask.call(DeviceOrientationEvent)}catch{}if(ok==='granted')listen();else hint.textContent='Drag an icon.'};box.addEventListener('click',tap)}
 }
 addEventListener('load',()=>setTimeout(()=>all.forEach(b=>b.e.src||=`img/apps/${b.a[0]}.webp`),1500)); /* the other readings' icons, once the page is ready */
