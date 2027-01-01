@@ -96,9 +96,9 @@ const push=(b,px,py,nx,ny,d,o)=>{ /* moves b (and o, if any) apart by d along n,
  /* friction */
  const tx=-ny,ty=nx;let v=(b.x-b.px-(b.r-b.pr)*ry)*tx+(b.y-b.py+(b.r-b.pr)*rx)*ty;if(o)v-=(o.x-o.px-(o.r-o.pr)*oy)*tx+(o.y-o.py+(o.r-o.pr)*ox)*ty;
  const g=rx*ty-ry*tx;let q=m+g*g*I,h;if(o){h=ox*ty-oy*tx;q+=M+h*h*J}
- let f=v/q;const top=.45*l;f=Math.max(-top,Math.min(top,f));b.x-=tx*f*m;b.y-=ty*f*m;b.r-=g*f*I;if(o){o.x+=tx*f*M;o.y+=ty*f*M;o.r+=h*f*J}};
-const DT=1/360;let age=0;
-const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;b.vy+=2600*DT;b.vr-=Math.sin(b.r)*70*DT; /* icons lean back towards upright */
+ let f=v/q;const top=grip*l;f=Math.max(-top,Math.min(top,f));b.x-=tx*f*m;b.y-=ty*f*m;b.r-=g*f*I;if(o){o.x+=tx*f*M;o.y+=ty*f*M;o.r+=h*f*J}};
+const DT=1/360;let age=0,gx=0,gy=1,lean=0,grip=.45; /* which way is down: straight down, until a phone is tilted */
+const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;b.vx+=gx*2600*DT;b.vy+=gy*2600*DT;b.vr-=Math.sin(b.r+lean)*70*DT; /* icons lean back towards upright */
   if(mid)b.vx-=(b.x/W-.5)*mid*DT; /* on a large screen nothing stands at the sides, so the heap gathers in the middle */
   if(b===grab){b.vx=(mx-b.x)*14;b.vy=(my-b.y)*14;b.vr*=.96}
   b.E=b.vx*b.vx+b.vy*b.vy+b.vr*b.vr*b.s*b.s/6;b.px=b.x;b.py=b.y;b.pr=b.r;b.x+=b.vx*DT;b.y+=b.vy*DT;b.r+=b.vr*DT}
@@ -127,10 +127,35 @@ $('meter').onclick=e=>{const m=e.target.dataset.m;if(m)show(m)};
 new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight,first=!W;if(w===W&&h===H)return;const f=first?1:w/W,g=h-H;W=w;H=h;mid=hero.clientWidth-w>80?700:0;target();if(first)cast();else for(const b of heap){b.x*=f;b.y+=g}label();wake()}).observe(box);
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)wake()}).observe(hero);
 const at=e=>{const r=box.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};
-all.forEach(b=>{b.e.onpointerenter=()=>{if(!grab){over=b;label();draw()}};b.e.onpointerleave=()=>{if(!grab){over=null;label();draw()}};
- b.e.onpointerdown=e=>{if(e.pointerType==='touch'){b.vy=-700;b.vr=2;wake();return}if(e.button)return;at(e);grab=b;b.e.setPointerCapture(e.pointerId);wake()};
- b.e.onpointermove=e=>{if(grab===b)at(e)};b.e.onpointerup=b.e.onpointercancel=()=>{if(grab===b)grab=null}});
+all.forEach(b=>{b.e.onpointerenter=e=>{if(!grab&&e.pointerType!=='touch'){over=b;label();draw()}};b.e.onpointerleave=e=>{if(!grab&&e.pointerType!=='touch'){over=null;label();draw()}};
+ b.e.onpointerdown=e=>{if(e.pointerType==='touch'||e.button)return;at(e);grab=b;b.e.setPointerCapture(e.pointerId);wake()};
+ b.e.onpointermove=e=>{if(grab===b&&e.pointerType!=='touch')at(e)};b.e.onpointerup=b.e.onpointercancel=e=>{if(grab===b&&e.pointerType!=='touch')grab=null}});
 show('mem');
+
+/* A finger on the heap. A quick move up or down scrolls the page, as anywhere else. A short hold, or a move to the side, picks the icon up, and from then on the page stays where it is. A tap makes it jump. */
+let under=null,from=null,wait,named,firm;const loosen=()=>{grip=.06;clearTimeout(firm);firm=setTimeout(()=>{grip=.45},1600)}; /* the icons slip past each other for a moment, then hold again */
+const near1=()=>{let best=null,d=1;for(const b of heap){const c=Math.cos(b.r),s=Math.sin(b.r),x=mx-b.x,y=my-b.y,q=Math.max(Math.abs(x*c+y*s),Math.abs(y*c-x*s))/(b.s*.5+4);if(q<d){d=q;best=b}}return best};
+const pick=()=>{clearTimeout(wait);grab=under;grab.e.style.zIndex=1;wake()},drop=()=>{clearTimeout(wait);if(grab)grab.e.style.zIndex='';grab=under=null;clearTimeout(named);named=setTimeout(()=>{over=null;label();draw()},1600)};
+box.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;at(e);under=near1();if(!under)return;from=[e.clientX,e.clientY];clearTimeout(named);over=under;label();draw();wait=setTimeout(pick,140)});
+box.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!e.isPrimary||!under)return;if(grab)return at(e);const x=Math.abs(e.clientX-from[0]),y=Math.abs(e.clientY-from[1]);if(x>6&&x>y){at(e);pick()}else if(y>8)drop()});
+box.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!e.isPrimary||!under)return;const b=under,still1=Math.hypot(e.clientX-from[0],e.clientY-from[1])<8;drop();if(still1){b.vy=-1000;b.vr=2;loosen();wake()}});
+box.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&under)drop()});
+box.addEventListener('touchmove',e=>{if(grab)e.preventDefault()},{passive:false});
+
+/* On a phone the heap falls the way the phone is held. The readings are used here and go nowhere. An iPhone asks before it gives them, and only after a tap, so it asks when an icon is tapped. Anyone who says no keeps the heap as it is. */
+if(!still.matches&&matchMedia('(pointer:coarse)').matches&&'DeviceOrientationEvent' in window){
+ const hint=$('tilt'),ask=DeviceOrientationEvent.requestPermission,rad=Math.PI/180;let at=0,told=false;
+ const turn=e=>{if(e.beta===null||e.gamma===null)return;
+  /* Down, on the phone's own axes, and then on the screen's. */
+  const x=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad),y=Math.sin(e.beta*rad),a=(screen.orientation?.angle||0)*rad,side=x*Math.cos(a)-y*Math.sin(a);
+  /* A small tilt is enough, and the heap never falls up. */
+  const want=Math.max(-.95,Math.min(.95,side*2.4));gx+=(want-gx)*.25;gy=1-.4*Math.abs(gx);lean=Math.atan2(gx,gy);
+  if(!told){told=true;hint.textContent='Tilt your phone.'}
+  if(Math.abs(gx-at)>.03){at=gx;loosen();if(Math.abs(gx)>.5)hint.textContent='';if(seen)wake()}};
+ const listen=()=>{removeEventListener('deviceorientation',turn);addEventListener('deviceorientation',turn)};listen();
+ if(ask){hint.textContent='Drag an icon, or tap one and tilt your phone.'; /* other browsers may have this too, and give the readings without it */
+  const tap=async()=>{if(!near1())return;box.removeEventListener('click',tap);if(told)return;let ok='denied';try{ok=await ask.call(DeviceOrientationEvent)}catch{}if(ok==='granted')listen();else hint.textContent='Drag an icon.'};box.addEventListener('click',tap)}
+}
 addEventListener('load',()=>setTimeout(()=>all.forEach(b=>b.e.src||=`img/apps/${b.a[0]}.webp`),1500)); /* the other readings' icons, once the page is ready */
 
 /* The HUD lies over a wall of apps. It shows until the section is reached, then the key presses itself once, and after that it is the visitor's. */

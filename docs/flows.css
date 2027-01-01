@@ -178,3 +178,5 @@ main>#top{height:max(700px,calc(100svh - 60px))}
 @media(max-width:359px){#bar{gap:14px}#bar .name{font-size:16px;gap:7px}#menu,#bar .get{font-size:15px}.bench{height:622px}.sure li span{font-size:14px}.sure{top:16px}}
 @media(max-width:359px){#ports{--t1:318px}#clear{height:660px}.picks{grid-template-rows:repeat(3,54px) auto}.picks button{font-size:13px;line-height:1.2}#clear .p1 b{font-size:20px}#clear .sum p{font-size:13px}}
 @media(max-width:380px){.first .go{font-size:13px}}
+/* Nothing that is pressed or dragged gets selected, and a long press does not open the picture's menu. */
+#pile,#pile img,#tag,.seg,.steps,.stage,.bench,.pick,#menu,#dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
