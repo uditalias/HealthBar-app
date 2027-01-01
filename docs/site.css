@@ -117,8 +117,8 @@ footer{background:var(--bg)}footer p{color:var(--soft)}
 /* What agents leave on the disk. It leads into Disk Detective, so the two share a background. */
 #agents .two p,#agents .small{color:var(--soft)}#agents .two p{font-size:20px}#agents .small{max-width:46em}
 #disk .can{margin-top:32px}
-@media(max-width:1360px){#bar nav{display:none}#bar .get{margin-left:auto}}
+@media(max-width:1080px){#bar nav{display:none}#bar .get{margin-left:auto}}
 
 /* The sections' links, behind a button where they do not fit. */
 #menu{display:none;min-height:44px;padding:0;border:0;background:none;font-weight:600}
-@media(max-width:1360px){#menu{display:block;margin-left:auto}#bar .get{margin-left:0}#bar nav.open{position:absolute;inset:60px 0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;padding:4px clamp(20px,5vw,72px) 18px;background:var(--bg);box-shadow:0 18px 30px #0000002e;border-top:1px solid var(--line)}#bar nav.open a{min-height:48px;font-size:17px;font-weight:550;color:var(--ink)}}
+@media(max-width:1080px){#menu{display:block;margin-left:auto}#bar .get{margin-left:0}#bar nav.open{position:absolute;inset:60px 0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;padding:4px clamp(20px,5vw,72px) 18px;background:var(--bg);box-shadow:0 18px 30px #0000002e;border-top:1px solid var(--line)}#bar nav.open a{min-height:48px;font-size:17px;font-weight:550;color:var(--ink)}}
