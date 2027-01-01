@@ -113,3 +113,8 @@ footer{background:var(--bg)}footer p{color:var(--soft)}
 .dock img,.dock img:hover{transition:none;transform:none;transform-origin:50% 90.2%;position:relative}.dock .hb{transform-origin:50% 100%!important}
 #get{overflow-x:clip}
 .strip{font-size:clamp(15px,1.32vw,18px)}
+
+/* What agents leave on the disk. It leads into Disk Detective, so the two share a background. */
+#agents{padding-bottom:0!important}#agents .two p,#agents .small{color:var(--soft)}#agents .two p{font-size:20px}#agents h3{margin-top:clamp(40px,5vw,68px)}
+#agents ul{list-style:none;padding:0;margin:14px 0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px clamp(20px,3vw,44px)}#agents li{display:flex;align-items:center;gap:10px}#agents li img{flex:none;margin-left:-5px}#agents li p{font-size:16px;line-height:1.35;color:var(--soft)}#agents li b{display:block;font-weight:650;color:var(--ink)}#agents .small{max-width:46em}
+@media(max-width:1000px){#agents ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){#agents ul{grid-template-columns:minmax(0,1fr);gap:8px}}

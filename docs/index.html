@@ -15,7 +15,7 @@
 <main>
 <section id="top">
 <div class="say"><h1>See what takes up your Mac</h1>
-<p>HealthBar shows free disk space, memory, CPU, temperature and more. It splits CPU and memory by app, and names what took your disk space.</p>
+<p>With AI agents at work on your Mac, it is hard to tell where the disk space went. HealthBar names what took it, splits CPU and memory by app, and shows temperature and more.</p>
 <div class="act"><a class="dl" href="https://github.com/uditalias/HealthBar-app/releases/latest"><b>Download for Mac</b><span>Version 0.9.0</span></a>
 <p class="need">macOS 15 or later,<br>Apple silicon or Intel</p></div></div>
 <div class="meter" id="meter"><div class="seg" role="group" aria-label="Reading"><button type="button" data-m="mem" aria-pressed="true">Memory</button><button type="button" data-m="cpu" aria-pressed="false">CPU</button><button type="button" data-m="disk" aria-pressed="false">Disk space</button></div>
@@ -28,6 +28,9 @@
 
 <section id="window"><div class="wrap two"><h2>The whole Mac in one window</h2><p>CPU and memory are split by app, and storage by what took it lately. Below them are the last day of CPU load, temperature, graphics, network and battery. Close the window and the menu bar item keeps running.</p></div>
 <div class="shot"><picture><source srcset="img/window-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/window-light.webp" width="1720" height="1597" loading="lazy" alt="The HealthBar window on a MacBook Pro: 127 GB available, and CPU at 43% and 26 of 36 GB of memory, each split by app with Xcode, Chrome and Figma first"></picture></div></section>
+
+<section id="agents"><div class="wrap two"><h2>Agents fill your disk. See where it went.</h2><p>Claude Code, Codex and other agents copy projects, install packages, run builds and download models while you do something else. When free space drops, HealthBar looks for the folders that grew and lists them by names you know.</p></div>
+<div class="wrap"><h3>Names you may find there</h3><ul><li><img src="img/small/claude.webp" width="52" height="52" alt="" loading="lazy"><p><b>Claude sessions</b>Working copies from Claude Code.</p></li><li><img src="img/small/folder.webp" width="52" height="52" alt="" loading="lazy"><p><b>Codex</b>What Codex keeps in your home folder.</p></li><li><img src="img/small/folder.webp" width="52" height="52" alt="" loading="lazy"><p><b>Ollama models</b>Models downloaded to run on your Mac.</p></li><li><img src="img/small/folder.webp" width="52" height="52" alt="" loading="lazy"><p><b>my-app packages</b>The node_modules folder of one project.</p></li><li><img src="img/small/folder.webp" width="52" height="52" alt="" loading="lazy"><p><b>my-app build</b>What the builds of one project left.</p></li><li><img src="img/small/folder.webp" width="52" height="52" alt="" loading="lazy"><p><b>uv cache</b>Python packages kept for next time.</p></li></ul><p class="small">HealthBar tells you which folder grew, not which program wrote to it. It points at Claude’s working copies but never clears them, since they can hold changes saved nowhere else.</p></div></section>
 
 <section id="disk"><div class="wrap side">
 <div class="shot"><picture><source srcset="img/detective-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/detective-light.webp" width="1720" height="1597" loading="lazy" alt="Disk Detective: 18.5 GB used since yesterday evening, with SpaceGame build, Xcode DerivedData and Downloads as the largest parts"></picture></div>
