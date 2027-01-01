@@ -151,3 +151,30 @@
 #checks{background:var(--bg)}
 /* A feature that is still a preview. */
 .flow .two .next{margin-top:14px}.flow .two .pv{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:16px;font-size:16px}.pv b{padding:3px 11px;border-radius:20px;font-size:14px;font-weight:650;color:light-dark(#4b2a9e,#d9cbff);background:light-dark(#e6dcfb,#43346b)}
+
+/* Phones. Every scene fits on one screen, and every picture is whole. */
+@media(max-width:600px){
+main>section{padding-block:60px}#menu,#bar .get{font-size:16px}#bar{gap:20px}
+main>#top{height:max(700px,calc(100svh - 60px))}
+/* The app's own picture without the sidebar, so that what is left is large enough to read. */
+#window .shot,#disk .shot,.devices>picture{display:block;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px light-dark(#0000001a,#ffffff24),0 14px 34px #0003}
+#window .shot{width:auto;margin:36px 12px 44px;aspect-ratio:652/900}#disk .shot{height:auto;margin:0 -8px;aspect-ratio:652/572}.devices>picture{margin:0 -8px;aspect-ratio:652/660}
+#window .shot img,#disk .shot img,.devices .mac{width:132.3%;max-width:none;margin:0 0 0 -32.3%;filter:none}
+.devices{padding-bottom:0}.devices .mac{transform:none}.devices{padding-bottom:150px}.ph{width:50%;left:25%}
+/* The steps: a line to press, and room for the words of one step. */
+.steps{padding-bottom:74px;margin-top:28px}.steps button{height:44px;padding-top:20px}.steps [aria-current] b{top:34px}.steps [aria-current] span{top:58px;font-size:15px}
+.stage{margin-top:6px}
+#fill{height:592px;--u:.6px}.store{inset:0 0 auto;height:226px}.tells{inset:auto 12px 12px;height:344px}.took li{font-size:15px}.took .slot{width:26px;height:26px}.took h3{margin-bottom:2px}
+#ports{position:relative;margin-top:14px;--t1:222px}#ports .shows{position:absolute;z-index:4;inset:14px 14px auto;min-height:0;padding:0}#ports .calm{display:none}#ports:has(.shows>.on:not(.calm)) .talk{opacity:0;transition-duration:.15s}
+.net-yard{height:calc(var(--t1) + 214px)}.net-yard .talk{height:auto}.net-yard .talk:after,.telly{display:none}.room{inset:calc(var(--t1) - 8px) 0 0 61%}
+.tag2{top:var(--t1);left:18px;right:42%;display:block}.tag2 .is{justify-items:start}.tag2 .pill{margin-top:4px}
+.net-yard .near{left:calc(61% + 12px);right:8px;top:calc(var(--t1) + 4px);font-size:13px;gap:5px;line-height:1.2}.near svg{width:18px;height:18px}
+.net-yard .lap{top:calc(var(--t1) + 72px);left:24px;right:45%}.net-yard .cell{--ph:74px;right:calc(19.5% - 37px);bottom:16px}
+#week{height:auto}.now{height:286px}.cap{top:18px}#week .alert{top:14px}.hist{position:relative;inset:auto;margin:300px 14px 14px;padding-bottom:10px}#week{display:flow-root}.times{grid-template-rows:repeat(3,minmax(58px,auto))}
+#clear{height:612px;margin-top:6px}#ports .said{margin-top:0}.picks{grid-template-rows:repeat(3,48px) auto}.picks [disabled]{min-height:58px}.conv{bottom:110px;padding:12px 12px 14px}.conv:after,.foot p,.picks small{display:none}.picks [disabled] small{display:block}.conv .me{margin:4px 0 10px}.sure{top:40px}.bin{width:90px;height:90px;right:calc(50% - 45px);bottom:10px}#move{width:100%}
+.bench{height:520px}.dg>.dr:nth-last-child(-n+2){display:none}.sys{top:170px}
+}
+@media(max-width:380px){#fill{height:626px}.tells{height:376px}#ports{--t1:244px}.net-yard .lap{right:44%}.net-yard .cell{--ph:66px;right:calc(19.5% - 33px)}.bench{height:562px}}
+@media(max-width:359px){#bar{gap:14px}#bar .name{font-size:16px;gap:7px}#menu,#bar .get{font-size:15px}.bench{height:622px}.sure li span{font-size:14px}.sure{top:16px}}
+@media(max-width:359px){#ports{--t1:318px}#clear{height:660px}.picks{grid-template-rows:repeat(3,54px) auto}.picks button{font-size:13px;line-height:1.2}#clear .p1 b{font-size:20px}#clear .sum p{font-size:13px}}
+@media(max-width:380px){.first .go{font-size:13px}}

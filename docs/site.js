@@ -164,5 +164,10 @@ dock.onpointermove=e=>{if(e.pointerType==='touch')return;x=e.clientX-dock.getBou
 /* The pictures follow the page's theme when something else than the system sets it. */
 const root=document.documentElement,theme=()=>{const t=root.dataset.theme;document.querySelectorAll('source').forEach(s=>s.media=t==='dark'?'all':t==='light'?'not all':'(prefers-color-scheme:dark)')};new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});theme();
 
+/* Where the links do not fit beside the name, they open from a button. */
+const menu=$('menu'),parts=$('parts'),open=v=>{menu.ariaExpanded=String(v);menu.textContent=v?'Close':'Menu';parts.classList.toggle('open',v)};
+menu.onclick=()=>open(menu.ariaExpanded!=='true');parts.onclick=e=>e.target.closest('a')&&open(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.ariaExpanded==='true'){open(false);menu.focus()}});document.addEventListener('pointerdown',e=>{if(!e.target.closest('#bar'))open(false)});
+
 let back;$('copy').onclick=async()=>{const b=$('copy'),c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Press ⌘C'}clearTimeout(back);back=setTimeout(()=>b.textContent='Copy',2000)};
 }

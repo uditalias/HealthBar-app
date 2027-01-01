@@ -117,7 +117,8 @@ const play=()=>{r.clear();put(0);mins.textContent=1;const T=4200;r.move(alert,[{
  const f=path(60,o=>at(ease(o)));aps.forEach((e,i)=>{r.move(e,f.map(q=>({transform:`translateX(${q[i].x}px)`})),{duration:T,delay:500,fill:'forwards'});r.move(e.firstChild,f.map(q=>({transform:`scale(${q[i].z})`})),{duration:T,delay:500,fill:'forwards'})});
  for(let k=1;k<=30;k++)r.after(500+T*k/30,()=>{const q=at(ease(k/30));aps.forEach((e,i)=>e.lastChild.textContent=Math.round(q[i].v)+'%');mins.textContent=1+Math.floor(k*9/30)});
  r.after(T+900,()=>{put(1);hide.cancel();const b=box(alert,st);slide(r,alert,-b.x-b.w-20,0)})};
-const r=reel(st,()=>{play();week(0,true)});
+/* On a phone the week lies below the apps, so it waits until it is seen itself. */
+const r=reel(st,()=>{play();if(st.clientWidth>760)return week(0,true);new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();week(0,true)}},{threshold:.4}).observe($('.hist',st))});
 segs.forEach((b,i)=>b.onclick=()=>week(i,!still.matches));again.onclick=play;again.hidden=still.matches;put(still.matches?1:0);mins.textContent=still.matches?10:1;
 if(still.matches)week(0);else{week(0);[...bars.children].forEach(e=>e.style.transform='scaleY(0)');tops.innerHTML=''}
 let wide=st.clientWidth;new ResizeObserver(()=>{if(st.clientWidth===wide)return;wide=st.clientWidth;r.clear();put(1);mins.textContent=10}).observe(st)});
