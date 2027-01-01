@@ -187,3 +187,8 @@ main>#top{height:max(700px,calc(100svh - 60px))}
 @media(max-width:600px){#bar nav.open{grid-template-columns:1fr;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto}#bar nav.open a+a{border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){#bar nav.open{animation:none}}
 @keyframes menu{from{opacity:0;transform:translateY(-8px)}}
+/* Only the title that shows takes room, so it stays level with its icon. The card keeps the height of the longer one, and nothing below it moves. */
+#fix:not(.ok2) .two1 .b,#fix.ok2 .two1 .a{position:absolute}
+@media(max-width:600px){.sum2{min-height:93px}}
+/* Safari cuts what reaches outside a part that has a filter, and the first card has a fine edge there. */
+.dg{padding-top:2px;margin-top:-2px}
