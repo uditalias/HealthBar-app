@@ -1,0 +1,24 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>HealthBar</title>
+        <item>
+            <title>0.10.0</title>
+            <pubDate>Fri, 01 Jan 2027 15:54:44 +0200</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>0.10.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Open Ports: a new page shows the servers running on your Mac, which app or agent started each one, and whether other devices can reach it. Stop the ones you no longer need, and get a notification when a new one is open to your network.
+- Firewall (preview): HealthBar can ask you before a device outside your network reaches one of your servers. Allow it for now, always, or block it. It is off until you turn it on in the Firewall page, and macOS asks for your approval. Free during the preview.
+- History: a page with the last week of CPU, memory and temperature.
+- A notification when an app keeps your Mac busy for a long time.
+- Agents: connect Claude, ChatGPT or Antigravity in Settings, and ask about your disk, memory and CPU in a conversation. What a connected agent reads goes to the company that runs it.
+- Clear from a conversation (preview): a connected agent can suggest what to clear, and HealthBar asks you first. Free during the preview.
+- Disk Detective now moves what it clears to the Trash instead of deleting it. Empty the Trash to get the space back.
+- HealthBar tells you when macOS is hiding its notifications.
+- Diagnostics: a new page checks that everything you turned on is set up and allowed by macOS, from notifications and the firewall to iCloud and your agents. When something is wrong, it says what that stops and takes you to the place to fix it.
+]]></description>
+            <enclosure url="https://github.com/gethealthbar/HealthBar-app/releases/download/v0.10.0/HealthBar-0.10.0.dmg" length="8890634" type="application/octet-stream" sparkle:edSignature="tFT+IRF0rkBk6idxq8s1D+Ji5LwhFauFst8UZoe0SD6Y7KlpEAl2Av90hiK8RdxgyiJ4+0MmLY05XCEb2cBkCg=="/>
+        </item>
+    </channel>
+</rss>
