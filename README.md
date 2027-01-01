@@ -2,7 +2,7 @@
 
 # HealthBar
 
-A HUD for your Mac: CPU, memory, GPU, chip temperature, network, battery and disk. It shows over any app while you hold a shortcut, and the readings you pick stay in the menu bar.
+See what takes up your Mac. HealthBar shows free disk space, memory, CPU, temperature and more, in a window, in the menu bar, and in a HUD over any app. It names what took the disk space, and shows the servers that your agents left running.
 
 **[Download HealthBar](https://github.com/gethealthbar/HealthBar-app/releases/latest)**
 
@@ -14,18 +14,47 @@ Needs a Mac with macOS 15 or later, Apple silicon or Intel. The app is signed an
 
 ## What it does
 
-- A HUD while you hold a shortcut. It appears over full-screen apps, and clicks go through it.
-- The readings you pick in the menu bar. Memory turns orange when macOS runs short, and free disk space when it is below 50 GB.
-- A notification when the disk is low or filling fast.
-- CPU and memory split by app, with each app's icon and share.
-- A window with this Mac, your other Macs, what took disk space, and Settings. Closing it leaves the menu bar item running.
-- You choose the shortcut and the readings in Settings.
+- **A HUD** while you hold a shortcut. It appears over full-screen apps, and clicks go through it.
+- **The menu bar** shows the readings you pick. It starts with free disk space, which turns orange below 50 GB and red below 25 GB.
+- **The window** splits CPU and memory by app and storage by what took it lately, for this Mac and your other Macs. Closing it leaves the menu bar item running.
+- **Disk Detective** lists the folders that grew when free space drops, and a notification comes when the disk is low or filling fast.
+- **Open Ports** lists the servers running on your Mac, who started them, and whether other devices can reach them.
+- **Firewall** (Preview) asks you before a device outside your network reaches one of your servers.
+- **History** keeps the last seven days of CPU, memory and temperature, and a notification names an app that keeps your Mac busy.
+- **Agents** such as Claude, Codex and Antigravity can answer questions about your disk, memory and CPU.
+- **Diagnostics** checks that everything you turned on is set up and allowed by macOS.
 
-## What took disk space
+## What took the disk space
 
-When free space drops, HealthBar works out what took it. It also lists folders that developer tools can rebuild, such as Xcode DerivedData, Unity Library folders and the uv cache. You choose which to clear, and nothing is deleted without your confirmation. Clearing is permanent: the files do not go to the Trash.
+Claude Code, Codex and other agents copy projects, install packages, run builds and download models while you do something else. When free space drops, HealthBar looks for the folders that grew and lists them by names you know. It tells you which folder grew, not which program wrote to it.
+
+It also lists folders that your tools can rebuild, such as Xcode DerivedData, Unity Library folders and the uv cache. You choose which to clear, and HealthBar asks before it moves them to the Trash. The space is free once you empty the Trash.
 
 <img src="images/disk-detective.png" width="720" alt="The Disk Detective page, showing what took disk space and what is safe to clear">
+
+## Servers that stay open
+
+Agents start servers to try what they build, and some stay open after the work is done. Open Ports shows what each server is and which app or agent started it, and lets you stop it. A notification comes when a new one is open to your network. HealthBar never stops apps or parts of macOS.
+
+### Firewall (Preview)
+
+With the firewall on, a connection from outside your network waits until you answer: Block, Allow for Now or Always Allow. Without an answer it is blocked. Allow for Now ends after 10 quiet minutes, and after an hour at most.
+
+The firewall is off until you turn it on, and macOS asks you to approve it. It checks TCP connections only, which is what websites and most servers use. Connections through a tunnel such as ngrok look local, so it does not ask about them.
+
+Free during the preview.
+
+## Ask your agent
+
+Connect Claude, ChatGPT and Codex, or Antigravity in Settings, and ask about your disk, memory or CPU. Claude, Codex and Antigravity show HealthBar's own card in the conversation. Agents in a terminal and the regular ChatGPT chat get the answer as text.
+
+An agent gets the figures and the names of apps and folders, and sends them to the company that runs it.
+
+### Clear from a conversation (Preview)
+
+You can pick folders to clear in the conversation too. Nothing moves until you agree in HealthBar's own window, and the folders go to the Trash. An agent cannot agree for you.
+
+Free during the preview.
 
 ## Install
 
@@ -51,6 +80,11 @@ To see a Mac on your iPhone or on another Mac, turn on "Show on my iPhone and ot
 
 ## Privacy
 
-HealthBar has no account and no analytics. What it reads stays on your Mac, unless you turn on "Show on my iPhone and other Macs", which is off at first. Then the readings, with the names of the apps that use the most, go encrypted to your own iPhone, your other Macs and your private iCloud. Once a day HealthBar asks GitHub whether there is a new version, and you can turn that off. See the [privacy policy](https://gethealthbar.app/privacy.html).
+HealthBar has no account and no analytics. What it reads stays on your Mac, with two exceptions that are off until you turn them on:
+
+- **Show on my iPhone and other Macs.** The readings, with the names of the apps that use the most, go encrypted to your own iPhone, your other Macs and your private iCloud.
+- **A connected agent.** What it asks for goes to the company that runs it.
+
+Once a day HealthBar asks gethealthbar.app, which GitHub hosts, whether there is a new version. You can turn that off in Settings. See the [privacy policy](https://gethealthbar.app/privacy.html).
 
 The numbers and folder names in these pictures are made up. App names and icons belong to their owners, who are not connected to HealthBar.
