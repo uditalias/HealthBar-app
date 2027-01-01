@@ -6,7 +6,10 @@
 <p>For HealthBar for Mac and HealthBar: Mac Monitor for iPhone. In effect from the day this page is published.</p>
 <p><strong>The apps do not collect anything about you.</strong> They have no account, no server of ours, no analytics, no ads and no tracking. We cannot see your readings. This website is separate, and <a href="#website">counts visits only if you agree</a>.</p>
 <h2>What the Mac app reads</h2>
-<p>It reads how your Mac is doing: disk space, processor, memory, temperature, graphics, network speed, battery, and which apps use the most. To explain what took disk space it also looks at the names, sizes and dates of files. File names and folder names never leave your Mac.</p>
+<p>It reads how your Mac is doing: disk space, processor, memory, temperature, graphics, network speed, battery, and which apps use the most. To explain what took disk space it also looks at the names, sizes and dates of files. File names and folder names leave your Mac only if you connect an agent, as described below.</p>
+<h2>What goes to an agent, only if you connect one</h2>
+<p>No agent is connected until you connect it, in HealthBar’s settings or in the agent’s own. Then, when the agent asks HealthBar a question, it gets the answer: figures for disk space, processor and memory, the name of your disk, the names and icons of the apps that use the most, the names of folders that grew, and the names and sizes of folders that are safe to clear. An agent cannot clear anything by itself: HealthBar asks you in its own window. The names of folders can include the names of your projects. HealthBar never sends what is inside your files.</p>
+<p>The answer becomes part of your conversation, so the company that runs the agent receives it and handles it under its own privacy policy. We do not receive it. To stop, disconnect the agent in the same place. What is already in a conversation stays there until you delete it.</p>
 <h2>What goes to your iPhone and other Macs, only if you turn it on</h2>
 <p>Sharing is off until you turn on “Show on my iPhone and other Macs” (“Show on my iPhone” before version 0.8). Then:</p>
 <ul>
@@ -17,7 +20,7 @@
 <p>When a disk alert is sent, Apple’s notification service gets only general words, such as “A disk is filling up”. Your iPhone adds the details itself.</p>
 <p>When you ask for new readings on your iPhone, the time of the request is kept in the same iCloud database, also encrypted, so that your Macs can answer it.</p>
 <h2>Updates</h2>
-<p>Once a day, HealthBar for Mac asks GitHub, where its downloads are kept, whether there is a new version. GitHub sees your IP address and the version you have, as with any download. No readings are sent. You can turn this off in Settings, under Updates.</p>
+<p>Once a day, HealthBar for Mac asks gethealthbar.app whether there is a new version, and downloads it from GitHub. GitHub hosts both, and sees your IP address and the version you have, as with any download. No readings are sent. You can turn this off in Settings, under Updates.</p>
 <h2>How long it is kept</h2>
 <p>iCloud holds only the latest readings and the latest alert of each Mac, not a history of them, apart from the last day of processor load. Turning sharing off deletes the readings and the key. To delete the latest alert as well, delete HealthBar’s data in your iPhone’s iCloud storage settings. Removing the iPhone app removes what it saved on the iPhone.</p>
 <h2>Children</h2>
@@ -28,6 +31,6 @@
 <p>GitHub hosts the site and sees your IP address, as any host does.</p>
 <p>None of this is connected to the apps or to your readings.</p>
 <h2>Changes and questions</h2>
-<p>If this policy changes, the new one will be on this page. Questions: <a href="https://github.com/uditalias/HealthBar-app/issues">github.com/uditalias/HealthBar-app/issues</a>.</p>
+<p>If this policy changes, the new one will be on this page. Questions: <a href="https://github.com/gethealthbar/HealthBar-app/issues">github.com/gethealthbar/HealthBar-app/issues</a>.</p>
 <p><a href="./">HealthBar</a></p>
 <script src="visits.js"></script></body></html>

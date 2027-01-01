@@ -144,7 +144,8 @@ key.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();take(true)
 
 /* The menu bar */
 const bar=[['Free disk space','#2f7c9c',.87,'127 GB',1],['CPU','#2c8f4a',.43,'CPU 43%',1],['Memory','#8a45d6',.72,'RAM 26 GB',1],['Chip temperature','#c4512d',.38,'58°',1],['GPU','#3b63d6',.34,'GPU 34%',0],['Network','',0,'↓ 2.4 MB/s  ↑ 180 KB/s',0],['Battery','#6f8a00',.82,'BAT 82%',0]];
-const strip=()=>{$('strip').innerHTML=bar.filter(b=>b[4]).map(b=>`<span>${b[1]?`<i style="--c:${b[1]};--f:${b[2]*100}%"></i>`:''}${b[3]}</span>`).join('')};
+const strip=()=>{$('strip').innerHTML=bar.filter(b=>b[4]).map(b=>`<span${b.warn?` style="color:${b.warn}"`:''}>${b[1]?`<i style="--c:${b[1]};--f:${b[2]*100}%"></i>`:''}${b[3]}</span>`).join('')};
+$('gb').oninput=e=>{const g=127-e.target.value,c=g<25?2:g<50?1:0;e.target.ariaValueText=g+' GB free';Object.assign(bar[0],['Free disk space',['#2f7c9c','#d97000','#d3302f'][c],(995-g)/995,g+' GB']);bar[0].warn=['','light-dark(#b85200,#ffa24d)','light-dark(#c8102e,#ff7a86)'][c];strip()};
 $('pick').innerHTML=bar.map((b,i)=>`<button type="button" role="switch" data-i="${i}" aria-checked="${!!b[4]}">${b[0]}<i></i></button>`).join('');
 $('pick').onclick=e=>{const t=e.target.closest('button'),b=t&&bar[t.dataset.i];if(!b)return;b[4]=b[4]?0:1;t.setAttribute('aria-checked',!!b[4]);strip();if(b[4])reach(bar.slice(0,t.dataset.i).filter(b=>b[4]).length)};
 /* The readings stay on one line. Where even the whole bar is too narrow for them they scroll, and the one just turned on comes into view. */
