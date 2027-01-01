@@ -96,3 +96,20 @@ footer{background:var(--bg)}footer p{color:var(--soft)}
 .plain{margin-top:28px;font-size:16px;line-height:1.5;color:#dfe9ff}
 .ph{aspect-ratio:603/1012}.ph img{height:auto}
 #window .shot{margin-bottom:clamp(48px,6vw,96px)}@media(max-width:700px){#window .shot{margin-bottom:44px}#disk .shot{height:478px}}
+
+/* Large screens: every section keeps to the same column in the middle, the heap and the HUD's screen a little wider than the text. */
+#bar,.strip{padding-inline:max(clamp(20px,5vw,72px),50% - 640px)}main>#top{padding-inline:max(clamp(20px,5vw,72px),50% - 640px)}
+#pile{inset:0 max(0px,50% - 760px);overflow:visible}#tag{left:max(0px,50% - 760px)}
+@media(min-width:1700px){main>#top{height:clamp(780px,100svh - 60px,1080px)}#disk .shot{margin-left:0}.devices{margin-right:0}
+#wall{left:calc(50% - 170px);right:calc(50% - 860px);padding-left:120px;overflow:hidden;--s:220px;-webkit-mask:linear-gradient(90deg,#000 88%,#0000);mask:linear-gradient(90deg,#000 88%,#0000)}.live{right:calc(50% - 860px)}}
+
+/* The sample menu bar is always one line. As on a Mac, the readings take the room they need and the app's menus fade out before them. */
+.strip time{flex:none}.strip p{flex:1 1 0;align-items:baseline;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 4.5em),#0000);mask:linear-gradient(90deg,#000 calc(100% - 4.5em),#0000)}.strip p *{flex:none}
+.strip #strip{flex:0 1 auto;flex-wrap:nowrap;justify-content:flex-start;margin-left:auto;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#0000,#000 var(--l,0em),#000 calc(100% - var(--r,0em)),#0000);mask:linear-gradient(90deg,#0000,#000 var(--l,0em),#000 calc(100% - var(--r,0em)),#0000)}.strip #strip::-webkit-scrollbar{display:none}.strip #strip span{flex:none}.strip{gap:1.1em}
+@media(min-width:701px){.strip p{display:flex}}
+
+/* The shelf is drawn apart from the row, so that it can grow with the icons while the row keeps its place. */
+.dock{position:relative;background:none}.dock:before{content:"";position:absolute;inset:0 var(--b,0px) 0 var(--a,0px);border-radius:inherit;background:#ffffff42}
+.dock img,.dock img:hover{transition:none;transform:none;transform-origin:50% 90.2%;position:relative}.dock .hb{transform-origin:50% 100%!important}
+#get{overflow-x:clip}
+.strip{font-size:clamp(15px,1.32vw,18px)}

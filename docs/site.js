@@ -79,7 +79,7 @@ $('share').innerHTML=apps.map(a=>`<i style="background:${a[2]};width:0"></i>`).j
 
 /* Rigid rounded squares. Each is five circles: four corners and one in the middle. Positions are corrected first, and speed follows from them. */
 const K=.24,R=[.26,.26,.26,.26,.5],OX=[-K,K,K,-K,0],OY=[-K,-K,K,K,0];
-let W=0,H=0,raf=0,quiet=0,seen=true,over=null,grab=null,mx=0,my=0;
+let W=0,H=0,mid=0,raf=0,quiet=0,seen=true,over=null,grab=null,mx=0,my=0;
 const all=apps.map((a,i)=>{const e=new Image;e.alt='';e.hidden=true;e.draggable=false;box.append(e);return{a,e,x:0,y:0,r:0,s:50,to:50,vx:0,vy:0,vr:0,i}});
 let heap=[]; /* the apps that use some of the reading shown */
 const target=()=>{const k=modes[mode].k,phone=W<700,room=W*H*(phone?.155:W<1001?.2:.25),t=sum(k),least=phone?34:50;
@@ -99,6 +99,7 @@ const push=(b,px,py,nx,ny,d,o)=>{ /* moves b (and o, if any) apart by d along n,
  let f=v/q;const top=.45*l;f=Math.max(-top,Math.min(top,f));b.x-=tx*f*m;b.y-=ty*f*m;b.r-=g*f*I;if(o){o.x+=tx*f*M;o.y+=ty*f*M;o.r+=h*f*J}};
 const DT=1/360;let age=0;
 const step=()=>{for(const b of heap){b.s+=(b.to-b.s)*.012;b.vy+=2600*DT;b.vr-=Math.sin(b.r)*70*DT; /* icons lean back towards upright */
+  if(mid)b.vx-=(b.x/W-.5)*mid*DT; /* on a large screen nothing stands at the sides, so the heap gathers in the middle */
   if(b===grab){b.vx=(mx-b.x)*14;b.vy=(my-b.y)*14;b.vr*=.96}
   b.E=b.vx*b.vx+b.vy*b.vy+b.vr*b.vr*b.s*b.s/6;b.px=b.x;b.py=b.y;b.pr=b.r;b.x+=b.vx*DT;b.y+=b.vy*DT;b.r+=b.vr*DT}
  for(let i=0;i<heap.length;i++){const b=heap[i],c=Math.cos(b.r),s=Math.sin(b.r);b.cx??=[];b.cy??=[];for(let j=0;j<5;j++){b.cx[j]=b.x+(OX[j]*c-OY[j]*s)*b.s;b.cy[j]=b.y+(OX[j]*s+OY[j]*c)*b.s}}
@@ -123,7 +124,7 @@ const show=m=>{mode=m;const o=modes[m],t=sum(o.k);hero.style.setProperty('--m',o
  [...$('share').children].forEach((e,i)=>{const v=apps[i][o.k];e.style.width=v/(o.of||t)*100+'%';e.style.order=-Math.round(v*100);e.className=v?'':'none'});
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));over=null;if(W){target();cast();label();wake()}};
 $('meter').onclick=e=>{const m=e.target.dataset.m;if(m)show(m)};
-new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight,first=!W;if(w===W&&h===H)return;const f=first?1:w/W,g=h-H;W=w;H=h;target();if(first)cast();else for(const b of heap){b.x*=f;b.y+=g}label();wake()}).observe(box);
+new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight,first=!W;if(w===W&&h===H)return;const f=first?1:w/W,g=h-H;W=w;H=h;mid=hero.clientWidth-w>80?700:0;target();if(first)cast();else for(const b of heap){b.x*=f;b.y+=g}label();wake()}).observe(box);
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)wake()}).observe(hero);
 const at=e=>{const r=box.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};
 all.forEach(b=>{b.e.onpointerenter=()=>{if(!grab){over=b;label();draw()}};b.e.onpointerleave=()=>{if(!grab){over=null;label();draw()}};
@@ -145,9 +146,20 @@ key.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();take(true)
 const bar=[['Free disk space','#2f7c9c',.87,'127 GB',1],['CPU','#2c8f4a',.43,'CPU 43%',1],['Memory','#8a45d6',.72,'RAM 26 GB',1],['Chip temperature','#c4512d',.38,'58°',1],['GPU','#3b63d6',.34,'GPU 34%',0],['Network','',0,'↓ 2.4 MB/s  ↑ 180 KB/s',0],['Battery','#6f8a00',.82,'BAT 82%',0]];
 const strip=()=>{$('strip').innerHTML=bar.filter(b=>b[4]).map(b=>`<span>${b[1]?`<i style="--c:${b[1]};--f:${b[2]*100}%"></i>`:''}${b[3]}</span>`).join('')};
 $('pick').innerHTML=bar.map((b,i)=>`<button type="button" role="switch" data-i="${i}" aria-checked="${!!b[4]}">${b[0]}<i></i></button>`).join('');
-$('pick').onclick=e=>{const t=e.target.closest('button'),b=t&&bar[t.dataset.i];if(!b)return;b[4]=b[4]?0:1;t.setAttribute('aria-checked',!!b[4]);strip()};strip();
+$('pick').onclick=e=>{const t=e.target.closest('button'),b=t&&bar[t.dataset.i];if(!b)return;b[4]=b[4]?0:1;t.setAttribute('aria-checked',!!b[4]);strip();if(b[4])reach(bar.slice(0,t.dataset.i).filter(b=>b[4]).length)};
+/* The readings stay on one line. Where even the whole bar is too narrow for them they scroll, and the one just turned on comes into view. */
+const line=$('strip'),ends=()=>{const l=line.scrollLeft>1,r=line.scrollLeft+line.clientWidth<line.scrollWidth-1;line.style.setProperty('--l',l?'2.5em':'0em');line.style.setProperty('--r',r?'2.5em':'0em')},reach=i=>{const e=line.children[i];line.scrollLeft=e.offsetLeft-line.offsetLeft-(line.clientWidth-e.offsetWidth)/2;ends()};
+line.onscroll=ends;new ResizeObserver(ends).observe(line);strip();ends();
 
 $('dock').innerHTML='finder chrome spotify slack notion whatsapp photoshop icon figma vscode discord steam docker teams blender chatgpt'.split(' ').map(n=>n==='icon'?'<img class="hb" src="img/icon.webp" alt="">':`<img src="img/small/${n}.webp" alt="" loading="lazy">`).join('');
+/* It magnifies as the Dock does: every icon grows by how near the pointer is, and the others and the shelf make room. The spot under the pointer stays under it. */
+{const dock=$('dock'),far=2.6,most=.95;let x=0,on=0,want=0,was=0,frame=0;
+const lay=()=>{const e=[...dock.children].filter(i=>i.offsetWidth),c=e.map(i=>i.offsetLeft+i.offsetWidth/2),n=e.length,w=c[1]-c[0],from=c[0]-w/2,at=Math.max(from,Math.min(from+n*w-.01,x)),
+ z=c.map(m=>{const d=Math.abs(at-m)/w/far;return 1+(d<1?on*most*(1+Math.cos(Math.PI*d))/2:0)}),k=Math.floor((at-from)/w);let l=at-(at-from-k*w)*z[k];for(let i=k;i--;)l-=z[i]*w;const start=l;
+ e.forEach((i,j)=>{i.style.transform=on?`translateX(${l+z[j]*w/2-c[j]}px) scale(${z[j]})`:'';l+=z[j]*w});dock.style.setProperty('--a',start-from+'px');dock.style.setProperty('--b',from+n*w-l+'px')};
+const tick=now=>{const t=Math.min(50,now-was);was=now;on+=(want-on)*(1-Math.exp(-t/55));if(Math.abs(want-on)<.004)on=want;lay();frame=on===want?0:requestAnimationFrame(tick)};
+const go=v=>{want=v;if(still.matches){on=v;lay()}else if(!frame){was=performance.now();frame=requestAnimationFrame(tick)}};
+dock.onpointermove=e=>{if(e.pointerType==='touch')return;x=e.clientX-dock.getBoundingClientRect().left-dock.clientLeft;if(want)lay();else go(1)};dock.onpointerleave=()=>go(0)}
 /* The pictures follow the page's theme when something else than the system sets it. */
 const root=document.documentElement,theme=()=>{const t=root.dataset.theme;document.querySelectorAll('source').forEach(s=>s.media=t==='dark'?'all':t==='light'?'not all':'(prefers-color-scheme:dark)')};new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});theme();
 
