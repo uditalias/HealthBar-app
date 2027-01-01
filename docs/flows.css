@@ -183,7 +183,7 @@ main>#top{height:max(700px,calc(100svh - 60px))}
 
 /* The menu, where the bar has no room for the sections. */
 #bar nav svg{display:none}
-@media(max-width:1080px){#bar nav.open{gap:0 20px;padding-block:6px 14px;animation:menu .18s ease-out}#bar nav.open a{gap:13px;min-height:50px}#bar nav.open svg{display:block;flex:none;width:30px;height:30px;padding:5px;border-radius:8px;background:var(--c);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}}
+@media(max-width:1360px){#bar nav.open{gap:0 20px;padding-block:6px 14px;animation:menu .18s ease-out}#bar nav.open a{gap:13px;min-height:50px}#bar nav.open svg{display:block;flex:none;width:30px;height:30px;padding:5px;border-radius:8px;background:var(--c);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}}
 @media(max-width:600px){#bar nav.open{grid-template-columns:1fr;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto}#bar nav.open a+a{border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){#bar nav.open{animation:none}}
 @keyframes menu{from{opacity:0;transform:translateY(-8px)}}
